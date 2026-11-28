@@ -5,6 +5,7 @@ class ApiConfig {
   /// `--dart-define=API_BASE_URL=http://<computer-ip>:8080/api`
   static const String _configuredBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
+    defaultValue:'https://crisantemos.onrender.com'
   );
 
   static String get baseUrl {
