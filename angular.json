@@ -42,7 +42,7 @@
             "outputMode": "server",
             "security": {
               "allowedHosts": [
-                "projeto-tst.onreder.com"
+                "projetotst-web.onrender.com"
               ]
             },
             "ssr": {

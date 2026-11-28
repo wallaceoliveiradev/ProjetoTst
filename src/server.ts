@@ -11,6 +11,7 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine({
+  allowedHosts: ['projetotst-web.onrender.com'],
   trustProxyHeaders: ['x-forwarded-proto'],
 });
 
