@@ -41,7 +41,9 @@
             "server": "src/main.server.ts",
             "outputMode": "server",
             "security": {
-              "allowedHosts": []
+              "allowedHosts": [
+                "projeto-tst.onreder.com"
+              ]
             },
             "ssr": {
               "entry": "src/server.ts"
