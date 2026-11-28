@@ -19,7 +19,7 @@ export interface DashboardResponse {
 @Injectable({ providedIn: 'root' })
 export class DashboardApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:8080/api/dashboard';
+  private readonly url = 'http://crisantemos.onreder.com/api/dashboard';
 
   obter(diasAlertaEpi = 30): Observable<DashboardResponse> {
     const params = new HttpParams().set('diasAlertaEpi', diasAlertaEpi);

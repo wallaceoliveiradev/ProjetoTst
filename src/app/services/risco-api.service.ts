@@ -42,8 +42,8 @@ export interface RiscoUsuarioRequestApi {
 @Injectable({ providedIn: 'root' })
 export class RiscoApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:8080/api/riscos';
-  private readonly usuariosUrl = 'http://localhost:8080/api/usuarios';
+  private readonly url = 'http://crisantemos.onreder.com/api/riscos';
+  private readonly usuariosUrl = 'http://crisantemos.onreder.com/api/usuarios';
 
   listar(filtro: FiltroRiscoApi = {}): Observable<RiscoApi[]> {
     let params = new HttpParams();

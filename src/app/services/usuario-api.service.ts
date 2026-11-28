@@ -34,7 +34,7 @@ export interface UsuarioCadastroApi {
 @Injectable({ providedIn: 'root' })
 export class UsuarioApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:8080/api/usuarios';
+  private readonly url = 'http://crisantemos.onreder.com/api/usuarios';
 
   listar(): Observable<UsuarioApi[]> {
     return this.http.get<UsuarioApiResponse[]>(this.url).pipe(

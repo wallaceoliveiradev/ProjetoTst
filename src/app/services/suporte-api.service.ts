@@ -18,7 +18,7 @@ export interface MensagemSuporte {
 @Injectable({ providedIn: 'root' })
 export class SuporteApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:8080/api/suporte';
+  private readonly url = 'http://crisantemos.onreder.com/api/suporte';
 
   enviar(tipo: TipoSuporte, mensagem: string): Observable<MensagemSuporte> {
     return this.http.post<MensagemSuporte>(this.url, { tipo, mensagem });

@@ -14,7 +14,7 @@ export interface NotificacaoBloqueio {
 @Injectable({ providedIn: 'root' })
 export class NotificacaoAdminApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://localhost:8080/api/notificacoes/admin/bloqueios';
+  private readonly url = 'http://crisantemos.onreder.com/api/notificacoes/admin/bloqueios';
 
   listarBloqueios(): Observable<NotificacaoBloqueio[]> {
     return this.http.get<NotificacaoBloqueio[]>(this.url);

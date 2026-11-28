@@ -34,7 +34,7 @@ describe('Checklist', () => {
     fixture = TestBed.createComponent(Checklist);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    http.expectOne('http://localhost:8080/api/inspecoes').flush([]);
+    http.expectOne('http://crisantemos.onreder.com/api/inspecoes').flush([]);
     await fixture.whenStable();
   });
 
@@ -66,7 +66,7 @@ describe('Checklist', () => {
 
     const request = http.expectOne({
       method: 'POST',
-      url: 'http://localhost:8080/api/inspecoes',
+      url: 'http://crisantemos.onreder.com/api/inspecoes',
     });
     expect(request.request.body.data).toBe('2026-10-06');
     expect(request.request.body.respostas).toHaveLength(component.totalItens);
@@ -99,7 +99,7 @@ describe('Checklist', () => {
 
     expect(component.feedbackSalvamento).toContain('todos os itens');
     expect(component.salvandoChecklist).toBe(false);
-    http.expectNone('http://localhost:8080/api/inspecoes');
+    http.expectNone('http://crisantemos.onreder.com/api/inspecoes');
   });
 
   it('carrega uma inspeção salva e atualiza cabeçalho e respostas pelo mesmo endpoint', () => {
@@ -114,7 +114,7 @@ describe('Checklist', () => {
       origem: 'api',
     });
 
-    http.expectOne('http://localhost:8080/api/inspecoes/42').flush({
+    http.expectOne('http://crisantemos.onreder.com/api/inspecoes/42').flush({
       id: 42,
       data: '2026-10-06',
       tipoId: 'onibus',
@@ -151,7 +151,7 @@ describe('Checklist', () => {
 
     const request = http.expectOne({
       method: 'PUT',
-      url: 'http://localhost:8080/api/inspecoes/42',
+      url: 'http://crisantemos.onreder.com/api/inspecoes/42',
     });
     expect(request.request.body.data).toBe('2026-10-06');
     request.flush({
