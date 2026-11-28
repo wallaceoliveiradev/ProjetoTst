@@ -19,10 +19,19 @@
   width: 100%;
   max-width: 420px;
   padding: 32px;
-  background: var(--sst-surface);
-  border: 1px solid var(--sst-border);
-  border-radius: var(--sst-radius);
-  box-shadow: 0 20px 60px #15211c40;
+  background: linear-gradient(
+    145deg,
+    rgba(35, 35, 35, 0.88),
+    rgba(15, 15, 15, 0.78)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
 }
 .login-logo {
   display: flex;
@@ -41,10 +50,11 @@
 .login-header h1 {
   margin: 0 0 8px;
   font-size: 28px;
+  color: #fff;
 }
 .login-header p,
 .login-footer {
-  color: var(--sst-muted);
+  color: rgba(255, 255, 255, 0.72);
 }
 .login-header p {
   margin: 0;
@@ -57,6 +67,7 @@
 .form-group label {
   font-size: 13px;
   font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
 }
 .form-group input {
   width: 100%;

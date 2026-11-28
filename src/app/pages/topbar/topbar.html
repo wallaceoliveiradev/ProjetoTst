@@ -45,10 +45,20 @@
                   <span>{{ notificacao.data.nomeColaborador }} solicitou {{ notificacao.data.epi }} ({{ notificacao.data.quantidade }}).</span>
                   <small>Motivo: {{ notificacao.data.motivo }}</small>
                   <small>{{ formatarDataNotificacao(notificacao.data.data) }}</small>
-                } @else {
+                } @else if (notificacao.tipo === 'epiApi') {
+                  <strong>{{ notificacao.data.tipo === 'DEVOLUCAO' ? 'Devolução de EPI' : 'Solicitação de EPI' }}</strong>
+                  <span>{{ notificacao.data.nomeUsuario }} · {{ notificacao.data.epi }} ({{ notificacao.data.quantidade }} un.)</span>
+                  <small>Motivo: {{ notificacao.data.motivo }}</small>
+                  <small>{{ formatarDataNotificacao(notificacao.data.criadaEm) }}</small>
+                } @else if (notificacao.tipo === 'bloqueio') {
                   <strong>Conta bloqueada</strong>
                   <span>{{ notificacao.data.nomeUsuario }} ({{ notificacao.data.emailUsuario }})</span>
                   <small>Conta inativada após tentativas de login incorretas.</small>
+                  <small>{{ formatarDataNotificacao(notificacao.data.criadaEm) }}</small>
+                } @else {
+                  <strong>Mensagem de suporte · {{ notificacao.data.tipo }}</strong>
+                  <span>{{ notificacao.data.nomeUsuario }}</span>
+                  <small>{{ resumoMensagem(notificacao.data.mensagem) }}</small>
                   <small>{{ formatarDataNotificacao(notificacao.data.criadaEm) }}</small>
                 }
               </button>

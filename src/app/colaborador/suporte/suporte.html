@@ -1,17 +1,155 @@
-﻿<section class="support">
-  <span>ÁREA DO COLABORADOR</span>
-  <h1>Suporte</h1>
-  <p>
-    Precisa de ajuda com segurança, treinamentos ou equipamentos? Entre em contato com seu gestor ou
-    com o setor de Segurança do Trabalho.
-  </p>
-  <article>
-    <i class="bi bi-life-preserver" aria-hidden="true"></i>
-    <h2>Segurança do Trabalho</h2>
+<section class="support">
+  @if (authService.isAdmin()) {
+    <span>ÁREA DO ADMINISTRADOR</span>
+    <h1>Mensagens de suporte</h1>
+    <p>Leia os relatos enviados pelos colaboradores e marque cada mensagem como visualizada.</p>
+
+    @if (erro) {
+      <p class="feedback error" role="alert">{{ erro }}</p>
+    }
+    @if (sucesso) {
+      <p class="feedback success" role="status">{{ sucesso }}</p>
+    }
+
+    <div class="admin-layout">
+      <section class="message-list" aria-label="Mensagens recebidas">
+        <div class="list-heading">
+          <h2>Caixa de entrada</h2>
+          <button type="button" class="secondary-button" (click)="carregarMensagens()">
+            Atualizar
+          </button>
+        </div>
+
+        @if (carregando) {
+          <p class="state-message" role="status">Carregando mensagens...</p>
+        } @else if (mensagens.length === 0 && !erro) {
+          <p class="state-message">Nenhuma mensagem</p>
+        } @else {
+          @for (item of mensagens; track item.id) {
+            <button
+              type="button"
+              class="message-row"
+              [class.unread]="!item.visualizada"
+              [class.selected]="mensagemSelecionada?.id === item.id"
+              (click)="abrirMensagem(item)"
+            >
+              <span class="row-title">
+                <strong>{{ tipoLabel(item.tipo) }}</strong>
+                @if (!item.visualizada) {
+                  <span class="unread-dot" aria-label="Não visualizada"></span>
+                }
+              </span>
+              <span>{{ item.nomeUsuario }}</span>
+              <small>{{ item.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</small>
+              <span class="preview">{{ item.mensagem }}</span>
+            </button>
+          }
+        }
+      </section>
+
+      <section class="message-detail" aria-live="polite">
+        @if (mensagemSelecionada; as item) {
+          <div class="detail-heading">
+            <div>
+              <span class="eyebrow">{{ tipoLabel(item.tipo) }}</span>
+              <h2>Relato do colaborador</h2>
+            </div>
+            <span class="status" [class.read]="item.visualizada">
+              {{ item.visualizada ? 'Visualizada' : 'Não visualizada' }}
+            </span>
+          </div>
+
+          <dl class="sender-data">
+            <div><dt>Colaborador</dt><dd>{{ item.nomeUsuario }}</dd></div>
+            <div><dt>E-mail</dt><dd>{{ item.emailUsuario }}</dd></div>
+            <div><dt>Enviada em</dt><dd>{{ item.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</dd></div>
+            <div><dt>Relacionado a</dt><dd>{{ tipoLabel(item.tipo) }}</dd></div>
+          </dl>
+
+          <h3>Mensagem</h3>
+          <p class="message-body">{{ item.mensagem }}</p>
+
+          <div class="detail-actions">
+            @if (!item.visualizada) {
+              <button type="button" class="primary-button" (click)="marcarComoVisualizada(item)">
+                Marcar como visualizada
+              </button>
+            }
+            @if (confirmarExclusaoId === item.id) {
+              <span class="confirm-text">Excluir esta mensagem?</span>
+              <button type="button" class="danger-button" (click)="excluir(item)">
+                Confirmar exclusão
+              </button>
+              <button type="button" class="secondary-button" (click)="confirmarExclusaoId = null">
+                Cancelar
+              </button>
+            } @else {
+              <button type="button" class="danger-button" (click)="excluir(item)">
+                Excluir mensagem
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="detail-empty">
+            <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+            <p>Selecione uma mensagem para ver os dados do colaborador e o relato.</p>
+          </div>
+        }
+      </section>
+    </div>
+  } @else {
+    <span>ÁREA DO COLABORADOR</span>
+    <h1>Suporte</h1>
     <p>
-      Procure o responsável pelo setor na sua unidade para relatar dúvidas, riscos ou necessidades
-      de EPI.
+      Relate uma dúvida, reclamação ou situação relacionada à segurança, aos EPIs, aos treinamentos
+      ou aos certificados. Sua mensagem será enviada diretamente à equipe administradora.
     </p>
-  </article>
-  <a routerLink="/sistema">Voltar ao painel</a>
+
+    <article class="contact-card">
+      <i class="bi bi-life-preserver" aria-hidden="true"></i>
+      <h2>Segurança do Trabalho</h2>
+      <p>
+        Se houver risco imediato, interrompa a atividade e comunique seu gestor ou o responsável
+        pela Segurança do Trabalho.
+      </p>
+    </article>
+
+    <form class="support-form" (ngSubmit)="enviar()">
+      <h2>Enviar uma mensagem</h2>
+      <p>Escolha o assunto e descreva o que aconteceu. O limite é de 4.000 caracteres.</p>
+
+      @if (erro) {
+        <p class="feedback error" role="alert">{{ erro }}</p>
+      }
+      @if (sucesso) {
+        <p class="feedback success" role="status">{{ sucesso }}</p>
+      }
+
+      <label for="tipo-suporte">Tipo de problema</label>
+      <select id="tipo-suporte" name="tipo" [(ngModel)]="tipo" required>
+        @for (opcao of tipos; track opcao.valor) {
+          <option [value]="opcao.valor">{{ opcao.label }}</option>
+        }
+      </select>
+
+      <label for="mensagem-suporte">Mensagem</label>
+      <textarea
+        id="mensagem-suporte"
+        name="mensagem"
+        [(ngModel)]="mensagem"
+        rows="6"
+        maxlength="4000"
+        required
+        placeholder="Descreva sua dúvida, reclamação ou necessidade..."
+      ></textarea>
+      <div class="form-footer">
+        <small>{{ mensagem.length }}/4000</small>
+        <button type="submit" class="primary-button" [disabled]="enviando || !mensagem.trim()">
+          {{ enviando ? 'Enviando...' : 'Enviar ao administrador' }}
+        </button>
+      </div>
+    </form>
+
+    <a class="back-link" routerLink="/sistema">Voltar ao painel</a>
+  }
 </section>

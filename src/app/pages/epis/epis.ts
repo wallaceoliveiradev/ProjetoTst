@@ -161,6 +161,10 @@ export class Epis implements OnInit {
     this.carregarDadosApi();
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       if (params.get('aba') === 'cadastro') this.selecionarAba('cadastro');
+      if (params.get('aba') === 'historico' && params.has('solicitacao')) {
+        this.abaAtual = 'historico';
+        return;
+      }
       if (params.get('aba') !== 'entrega' || !params.has('solicitacao')) return;
       const funcionarioId = Number(params.get('funcionarioId'));
       const epi = params.get('epi') ?? '';

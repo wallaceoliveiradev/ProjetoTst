@@ -54,7 +54,6 @@ export const routes: Routes = [
       },
       {
         path: 'suporte',
-        canActivate: [colaboradorGuard],
         loadComponent: () => import('./colaborador/suporte/suporte').then((module) => module.Suporte),
       },
       {

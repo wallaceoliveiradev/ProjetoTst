@@ -1,8 +1,10 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Subscription, timer } from 'rxjs';
+import { MensagemSuporte, SuporteApiService } from '../../services/suporte-api.service';
 import { AuthService } from '../../services/auth.service'; // 👈 importe o serviço
 import { NotificacaoAdminApiService, NotificacaoBloqueio } from '../../services/notificacao-admin-api.service';
+import { EpisApiService, SolicitacaoEpiApi } from '../../services/epis-api.service';
 
 interface SolicitacaoEpi {
   id: number;
@@ -17,7 +19,9 @@ interface SolicitacaoEpi {
 
 type NotificacaoItem =
   | { tipo: 'epi'; data: SolicitacaoEpi }
-  | { tipo: 'bloqueio'; data: NotificacaoBloqueio };
+  | { tipo: 'epiApi'; data: SolicitacaoEpiApi }
+  | { tipo: 'bloqueio'; data: NotificacaoBloqueio }
+  | { tipo: 'suporte'; data: MensagemSuporte };
 
 @Component({
   selector: 'app-topbar',
@@ -29,13 +33,17 @@ export class Topbar implements OnInit, OnDestroy {
   searchTerm = '';
   bloqueiosPendentes: NotificacaoBloqueio[] = [];
   solicitacoesEpiPendentes: SolicitacaoEpi[] = [];
+  solicitacoesEpiApiPendentes: SolicitacaoEpiApi[] = [];
+  mensagensSuportePendentes: MensagemSuporte[] = [];
   notificacoesAbertas = false;
   private notificacoesSubscription?: Subscription;
 
   get notificacoes(): NotificacaoItem[] {
     return [
       ...this.solicitacoesEpiPendentes.map((data) => ({ tipo: 'epi' as const, data })),
+      ...this.solicitacoesEpiApiPendentes.map((data) => ({ tipo: 'epiApi' as const, data })),
       ...this.bloqueiosPendentes.map((data) => ({ tipo: 'bloqueio' as const, data })),
+      ...this.mensagensSuportePendentes.map((data) => ({ tipo: 'suporte' as const, data })),
     ].sort((a, b) => this.dataNotificacao(b) - this.dataNotificacao(a));
   }
 
@@ -44,6 +52,8 @@ export class Topbar implements OnInit, OnDestroy {
     public authService: AuthService,
     private router: Router,
     private notificacaoApi: NotificacaoAdminApiService,
+    private suporteApi: SuporteApiService,
+    private episApi: EpisApiService,
   ) {}
 
   ngOnInit(): void {
@@ -57,6 +67,18 @@ export class Topbar implements OnInit, OnDestroy {
 
   private carregarNotificacoes(): void {
     this.carregarSolicitacoesEpi();
+    this.episApi.listarSolicitacoesEpiAdmin().subscribe({
+      next: (solicitacoes) => {
+        this.solicitacoesEpiApiPendentes = solicitacoes.filter((item) => !item.visualizada);
+      },
+      error: () => (this.solicitacoesEpiApiPendentes = []),
+    });
+    this.suporteApi.listarParaAdmin().subscribe({
+      next: (mensagens) => {
+        this.mensagensSuportePendentes = mensagens.filter((mensagem) => !mensagem.visualizada);
+      },
+      error: () => (this.mensagensSuportePendentes = []),
+    });
     this.notificacaoApi.listarBloqueios().subscribe({
       next: (notificacoes) => (this.bloqueiosPendentes = notificacoes.filter((item) => !item.lida)),
       error: () => (this.bloqueiosPendentes = []),
@@ -120,6 +142,33 @@ export class Topbar implements OnInit, OnDestroy {
       return;
     }
 
+    if (notificacao.tipo === 'epiApi') {
+      const solicitacao = notificacao.data;
+      this.solicitacoesEpiApiPendentes = this.solicitacoesEpiApiPendentes
+        .filter((item) => item.id !== solicitacao.id);
+      this.episApi.marcarSolicitacaoEpiVisualizada(solicitacao.id).subscribe({
+        error: () => undefined,
+      });
+      this.router.navigate(['/sistema/epis-admin'], {
+        queryParams: {
+          aba: solicitacao.tipo === 'DEVOLUCAO' ? 'historico' : 'entrega',
+          funcionarioId: solicitacao.usuarioId,
+          epi: solicitacao.epi,
+          quantidade: solicitacao.quantidade,
+          motivo: solicitacao.motivo,
+          solicitacao: solicitacao.id,
+        },
+      });
+      return;
+    }
+
+    if (notificacao.tipo === 'suporte') {
+      this.router.navigate(['/sistema/suporte'], {
+        queryParams: { mensagem: notificacao.data.id },
+      });
+      return;
+    }
+
     const bloqueio = notificacao.data;
     this.notificacaoApi.marcarComoLida(bloqueio.id).subscribe({
       next: () => {
@@ -134,6 +183,11 @@ export class Topbar implements OnInit, OnDestroy {
     if (!data) return '';
     const dataValida = new Date(data);
     return Number.isNaN(dataValida.getTime()) ? '' : dataValida.toLocaleString('pt-BR');
+  }
+
+  resumoMensagem(mensagem: string): string {
+    const texto = mensagem.trim();
+    return texto.length > 140 ? `${texto.slice(0, 137)}...` : texto;
   }
 
   private dataNotificacao(item: NotificacaoItem): number {

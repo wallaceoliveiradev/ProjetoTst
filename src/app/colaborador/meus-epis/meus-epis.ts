@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
 import { EpisApiService, EntregaEpiApi, EpiCatalogoApi } from '../../services/epis-api.service';
 
 @Component({
@@ -13,7 +12,6 @@ import { EpisApiService, EntregaEpiApi, EpiCatalogoApi } from '../../services/ep
 })
 export class MeusEpis implements OnInit {
   private readonly api = inject(EpisApiService);
-  private readonly auth = inject(AuthService);
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   aba = 'meus';
@@ -109,27 +107,22 @@ export class MeusEpis implements OnInit {
       this.erro = 'Informe o EPI, uma quantidade válida e o motivo da solicitação.';
       return;
     }
-    if (typeof localStorage === 'undefined') {
-      this.erro = 'Não foi possível enviar a solicitação.';
-      return;
-    }
-    try {
-      const solicitacoes = JSON.parse(localStorage.getItem('solicitacoes-epis') || '[]') as unknown[];
-      solicitacoes.push({
-        id: Date.now(),
-        funcionarioId: this.auth.getUsuarioLogado()?.id ?? null,
-        nomeColaborador: this.auth.getUsuarioLogado()?.nome ?? 'Colaborador',
-        epi: this.form.nome,
-        quantidade: Number(this.form.quantidade),
-        motivo: this.form.motivo.trim(),
-        data: new Date().toISOString(),
-        lida: false,
-      });
-      localStorage.setItem('solicitacoes-epis', JSON.stringify(solicitacoes));
-      this.mensagem = 'Solicitação enviada. O administrador será informado ao acessar este navegador.';
-      this.form = { nome: '', quantidade: 1, motivo: '' };
-    } catch {
-      this.erro = 'Não foi possível registrar a solicitação.';
-    }
+    this.api.enviarSolicitacaoEpi({
+      tipo: 'SOLICITACAO',
+      epi: this.form.nome,
+      quantidade: Number(this.form.quantidade),
+      motivo: this.form.motivo.trim(),
+    }).subscribe({
+      next: () => {
+        this.mensagem = 'Solicitação enviada. O administrador foi informado.';
+        this.form = { nome: '', quantidade: 1, motivo: '' };
+        this.changeDetector.markForCheck();
+      },
+      error: (erro: unknown) => {
+        console.error('Não foi possível enviar a solicitação de EPI.', erro);
+        this.erro = 'Não foi possível enviar a solicitação. Tente novamente.';
+        this.changeDetector.markForCheck();
+      },
+    });
   }
 }

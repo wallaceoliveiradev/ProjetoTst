@@ -39,6 +39,19 @@ export interface EntregaEpiRequestApi {
   itens: Array<{ nome: string; quantidade: number }>;
 }
 
+export interface SolicitacaoEpiApi {
+  id: number;
+  usuarioId: number;
+  nomeUsuario: string;
+  emailUsuario: string;
+  tipo: 'SOLICITACAO' | 'DEVOLUCAO';
+  epi: string;
+  quantidade: number;
+  motivo: string;
+  criadaEm: string;
+  visualizada: boolean;
+}
+
 @Injectable({ providedIn: 'root' })
 export class EpisApiService {
   private readonly http = inject(HttpClient);
@@ -80,5 +93,25 @@ export class EpisApiService {
 
   excluirEntrega(id: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/entregas/${id}`);
+  }
+
+  enviarSolicitacaoEpi(request: {
+    tipo: 'SOLICITACAO' | 'DEVOLUCAO';
+    epi: string;
+    quantidade: number;
+    motivo: string;
+  }): Observable<SolicitacaoEpiApi> {
+    return this.http.post<SolicitacaoEpiApi>('http://localhost:8080/api/solicitacoes-epis', request);
+  }
+
+  listarSolicitacoesEpiAdmin(): Observable<SolicitacaoEpiApi[]> {
+    return this.http.get<SolicitacaoEpiApi[]>('http://localhost:8080/api/solicitacoes-epis/admin');
+  }
+
+  marcarSolicitacaoEpiVisualizada(id: number): Observable<SolicitacaoEpiApi> {
+    return this.http.patch<SolicitacaoEpiApi>(
+      `http://localhost:8080/api/solicitacoes-epis/admin/${id}/visualizada`,
+      {},
+    );
   }
 }
