@@ -31,32 +31,46 @@ export interface UsuarioCadastroApi {
   status: 'ATIVO' | 'INATIVO';
 }
 
+export type UsuarioEdicaoApi = Omit<UsuarioCadastroApi, 'senha'>;
+
 @Injectable({ providedIn: 'root' })
 export class UsuarioApiService {
   private readonly http = inject(HttpClient);
   private readonly url = 'https://crisantemos.onrender.com/api/usuarios';
 
   listar(): Observable<UsuarioApi[]> {
-    return this.http.get<UsuarioApiResponse[]>(this.url).pipe(
-      map((usuarios) => usuarios.map((usuario) => this.adaptar(usuario))),
-    );
+    return this.http
+      .get<UsuarioApiResponse[]>(this.url)
+      .pipe(map((usuarios) => usuarios.map((usuario) => this.adaptar(usuario))));
   }
 
   obterUsuarioAtual(): Observable<UsuarioApi> {
-    return this.http.get<UsuarioApiResponse>(`${this.url}/me`).pipe(
-      map((usuario) => this.adaptar(usuario)),
-    );
+    return this.http
+      .get<UsuarioApiResponse>(`${this.url}/me`)
+      .pipe(map((usuario) => this.adaptar(usuario)));
   }
 
   cadastrar(usuario: UsuarioCadastroApi): Observable<UsuarioApi> {
-    return this.http.post<UsuarioApiResponse>(this.url, {
-      ...usuario,
-      perfil: usuario.perfil.toUpperCase(),
-    }).pipe(map((resposta) => this.adaptar(resposta)));
+    return this.http
+      .post<UsuarioApiResponse>(this.url, {
+        ...usuario,
+        perfil: usuario.perfil.toUpperCase(),
+      })
+      .pipe(map((resposta) => this.adaptar(resposta)));
+  }
+
+  atualizar(id: number, usuario: UsuarioEdicaoApi): Observable<UsuarioApi> {
+    return this.http
+      .patch<UsuarioApiResponse>(`${this.url}/${id}`, {
+        ...usuario,
+        perfil: usuario.perfil.toUpperCase(),
+      })
+      .pipe(map((resposta) => this.adaptar(resposta)));
   }
 
   atualizarStatus(id: number, status: 'ATIVO' | 'INATIVO'): Observable<UsuarioApi> {
-    return this.http.patch<UsuarioApiResponse>(`${this.url}/${id}/status`, { status })
+    return this.http
+      .patch<UsuarioApiResponse>(`${this.url}/${id}/status`, { status })
       .pipe(map((resposta) => this.adaptar(resposta)));
   }
 

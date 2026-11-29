@@ -1,6 +1,7 @@
 package br.com.projetotst_api.controller;
 
 import br.com.projetotst_api.dto.UsuarioMeRequest;
+import br.com.projetotst_api.dto.UsuarioEdicaoRequest;
 import br.com.projetotst_api.dto.UsuarioRequest;
 import br.com.projetotst_api.dto.UsuarioResponse;
 import br.com.projetotst_api.dto.StatusUsuarioRequest;
@@ -71,6 +72,22 @@ public class UsuarioController {
         usuario.setCargo(request.cargo());
         usuario.setStatus(statusOuPadrao(request.status()));
         return UsuarioResponse.from(repository.save(usuario));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<UsuarioResponse> editarSemSenha(@PathVariable Long id,
+                                                           @Valid @RequestBody UsuarioEdicaoRequest request) {
+        Usuario usuario = repository.findById(id).orElseThrow();
+        if (!usuario.getEmail().equalsIgnoreCase(request.email())
+                && repository.existsByEmailIgnoreCase(request.email())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+        usuario.setNome(request.nome());
+        usuario.setEmail(request.email());
+        usuario.setPerfil(perfilOuPadrao(request.perfil()));
+        usuario.setCargo(request.cargo());
+        usuario.setStatus(statusOuPadrao(request.status()));
+        return ResponseEntity.ok(UsuarioResponse.from(repository.save(usuario)));
     }
 
     @PatchMapping("/{id}/status")

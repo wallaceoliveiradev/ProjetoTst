@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { provideRouter } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { RiscoApiService } from '../../services/risco-api.service';
 import { UsuarioApiService } from '../../services/usuario-api.service';
@@ -14,6 +15,7 @@ describe('Usuarios', () => {
     await TestBed.configureTestingModule({
       imports: [UsuariosComponent],
       providers: [
+        provideRouter([]),
         {
           provide: AuthService,
           useValue: {

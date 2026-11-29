@@ -67,6 +67,11 @@
   border-radius: 4px;
 }
 
+.field-error {
+  color: var(--sst-danger);
+  font-size: 13px;
+}
+
 .form-actions {
   display: flex;
   gap: 10px;

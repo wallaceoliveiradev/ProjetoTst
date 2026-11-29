@@ -22,7 +22,7 @@ public class JwtService {
 
     public JwtService(
             @Value("${app.jwt.secret}") String secret,
-            @Value("${app.jwt.expiration-ms:900000}") long expirationMillis) {
+            @Value("${app.jwt.expiration-ms:1800000}") long expirationMillis) {
         this.signingKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
         this.expirationMillis = expirationMillis;
     }

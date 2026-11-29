@@ -11,7 +11,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Dialog } from '../../shared/dialog/dialog';
 
 interface RiscoUsuario {
@@ -69,6 +69,8 @@ export class UsuariosComponent implements OnInit {
   riscosEmEdicao: RiscoUsuario[] = [];
   riscosOriginais: RiscoUsuario[] = [];
   usuarioSelecionado: Usuario | null = null;
+  erroEdicao = '';
+  salvandoUsuario = false;
   novoUsuario: CadastroUsuario = this.novoUsuarioVazio();
   riscosDisponiveis: RiscoApi[] = [];
   riscosCarregando = false;
@@ -86,6 +88,7 @@ export class UsuariosComponent implements OnInit {
     private riscosApi: RiscoApiService,
     private changeDetector: ChangeDetectorRef,
     private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
@@ -406,29 +409,66 @@ export class UsuariosComponent implements OnInit {
 
     this.usuarioVisualizado = null;
     this.usuarioSelecionado = { ...usuario };
+    this.erroEdicao = '';
     this.mensagem = '';
   }
 
-  salvarEdicao(): void {
-    if (!this.usuarioSelecionado || !this.authService.isAdmin()) {
+  salvarEdicao(formulario: NgForm): void {
+    if (!this.usuarioSelecionado || !this.authService.isAdmin() || this.salvandoUsuario) {
+      return;
+    }
+    if (formulario.invalid) {
+      formulario.control.markAllAsTouched();
       return;
     }
     const usuarioEditado = this.usuarioSelecionado;
+    const usuarioAnterior = this.usuarios.find((usuario) => usuario.id === usuarioEditado.id);
+    this.erroEdicao = '';
+    this.salvandoUsuario = true;
     this.usuarioApiService
-      .atualizarStatus(usuarioEditado.id, usuarioEditado.ativo ? 'ATIVO' : 'INATIVO')
+      .atualizar(usuarioEditado.id, {
+        nome: usuarioEditado.nome.trim(),
+        email: usuarioEditado.email.trim(),
+        cargo: usuarioEditado.cargo.trim(),
+        perfil: usuarioEditado.perfil,
+        status: usuarioEditado.ativo ? 'ATIVO' : 'INATIVO',
+      })
       .subscribe({
         next: (resposta) => {
           const index = this.usuarios.findIndex((usuario) => usuario.id === resposta.id);
           if (index !== -1) {
-            this.usuarios[index] = { ...this.usuarios[index], ativo: resposta.status === 'ATIVO' };
+            this.usuarios[index] = {
+              ...this.usuarios[index],
+              nome: resposta.nome,
+              email: resposta.email,
+              cargo: resposta.cargo ?? '',
+              perfil: resposta.perfil,
+              ativo: resposta.status === 'ATIVO',
+            };
           }
           this.buscarUsuario();
-          this.mensagem = 'Status do usuário atualizado com sucesso.';
+          this.mensagem = 'Usuário atualizado com sucesso.';
           this.usuarioSelecionado = null;
+          this.salvandoUsuario = false;
+          if (
+            usuarioEditado.id === this.authService.getUsuarioLogado()?.id &&
+            (usuarioAnterior?.email.toLowerCase() !== resposta.email.toLowerCase() ||
+              usuarioAnterior?.perfil !== resposta.perfil ||
+              resposta.status !== 'ATIVO')
+          ) {
+            this.authService.logout();
+            void this.router.navigate(['/login']);
+          } else if (usuarioEditado.id === this.authService.getUsuarioLogado()?.id) {
+            this.authService.atualizarNomeLocal(resposta.nome);
+          }
           this.changeDetector.markForCheck();
         },
         error: (erro: HttpErrorResponse) => {
-          this.mensagem = `Não foi possível atualizar o status do usuário (HTTP ${erro.status}).`;
+          this.erroEdicao =
+            erro.status === 409
+              ? 'Este e-mail já está cadastrado para outro usuário.'
+              : `Não foi possível atualizar o usuário (HTTP ${erro.status}).`;
+          this.salvandoUsuario = false;
           this.changeDetector.markForCheck();
         },
       });
@@ -474,8 +514,8 @@ export class UsuariosComponent implements OnInit {
       }
       if (controles['email']?.errors?.['required']) {
         problemas.push('preencha o e-mail');
-      } else if (controles['email']?.errors?.['email']) {
-        problemas.push('informe um e-mail válido, como nome@empresa.com');
+      } else if (controles['email']?.errors?.['email'] || controles['email']?.errors?.['pattern']) {
+        problemas.push('informe um e-mail com @, instituição e .com, como nome@empresa.com');
       }
       if (controles['cargo']?.errors?.['required']) {
         problemas.push('preencha o cargo');

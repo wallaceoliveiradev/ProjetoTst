@@ -77,10 +77,22 @@
             type="email"
             name="email"
             [(ngModel)]="novoUsuario.email"
+            #emailCadastro="ngModel"
             autocomplete="email"
             placeholder="Ex.: nome@empresa.com"
+            pattern="[^\s@]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.com"
             required
           />
+          <small
+            *ngIf="emailCadastro.invalid && (emailCadastro.touched || formCadastro.submitted)"
+            class="field-error"
+          >
+            {{
+              emailCadastro.errors?.['required']
+                ? 'Informe o e-mail.'
+                : 'Use um e-mail com @, instituição e .com, como nome@empresa.com.'
+            }}
+          </small>
         </div>
 
         <div class="form-group">
@@ -317,6 +329,7 @@
         <h3>Informações</h3>
         <div class="detalhes-usuario">
           <p><strong>Nome:</strong> {{ usuarioVisualizado.nome }}</p>
+          <p><strong>E-mail:</strong> {{ usuarioVisualizado.email }}</p>
           <p><strong>Cargo:</strong> {{ usuarioVisualizado.cargo }}</p>
           <p>
             <strong>Data de admissão:</strong>
@@ -386,31 +399,80 @@
         (click)="$event.stopPropagation()"
       >
         <h3>Editar usuário</h3>
-        <p class="status-atual">Status atual: <strong>{{ usuarioSelecionado.ativo ? 'Ativo' : 'Inativo' }}</strong></p>
-        <div class="form-group">
-          <label for="usuario-editar-nome">Nome</label>
-          <input type="text" id="usuario-editar-nome" [(ngModel)]="usuarioSelecionado.nome" />
-        </div>
-        <div class="form-group">
-          <label for="usuario-editar-cargo">Cargo</label>
-          <input type="text" id="usuario-editar-cargo" [(ngModel)]="usuarioSelecionado.cargo" />
-        </div>
-        <div class="form-group">
-          <label for="usuario-editar-perfil">Perfil</label>
-          <input type="text" id="usuario-editar-perfil" [(ngModel)]="usuarioSelecionado.perfil" />
-        </div>
-        <div class="form-group status-group">
-          <label for="usuario-editar-status">Status</label>
-          <select id="usuario-editar-status" [(ngModel)]="usuarioSelecionado.ativo">
-            <option [ngValue]="true">Ativo</option>
-            <option [ngValue]="false">Inativo</option>
-          </select>
-        </div>
+        <p class="status-atual">
+          Status atual: <strong>{{ usuarioSelecionado.ativo ? 'Ativo' : 'Inativo' }}</strong>
+        </p>
+        <form #formEdicao="ngForm" (ngSubmit)="salvarEdicao(formEdicao)">
+          <div class="form-group">
+            <label for="usuario-editar-nome">Nome</label>
+            <input
+              type="text"
+              id="usuario-editar-nome"
+              name="nome"
+              [(ngModel)]="usuarioSelecionado.nome"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="usuario-editar-email">E-mail</label>
+            <input
+              type="email"
+              id="usuario-editar-email"
+              name="email"
+              [(ngModel)]="usuarioSelecionado.email"
+              #emailEdicao="ngModel"
+              autocomplete="email"
+              required
+            />
+            <small
+              *ngIf="emailEdicao.invalid && (emailEdicao.touched || formEdicao.submitted)"
+              class="field-error"
+            >
+              {{
+                emailEdicao.errors?.['required']
+                  ? 'Informe o e-mail.'
+                  : 'Informe um e-mail válido, como nome@empresa.com.'
+              }}
+            </small>
+          </div>
+          <div class="form-group">
+            <label for="usuario-editar-cargo">Cargo</label>
+            <input
+              type="text"
+              id="usuario-editar-cargo"
+              name="cargo"
+              [(ngModel)]="usuarioSelecionado.cargo"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label for="usuario-editar-perfil">Perfil</label>
+            <select
+              id="usuario-editar-perfil"
+              name="perfil"
+              [(ngModel)]="usuarioSelecionado.perfil"
+              required
+            >
+              <option value="colaborador">Colaborador</option>
+              <option value="admin">Administrador</option>
+            </select>
+          </div>
+          <div class="form-group status-group">
+            <label for="usuario-editar-status">Status</label>
+            <select id="usuario-editar-status" name="status" [(ngModel)]="usuarioSelecionado.ativo">
+              <option [ngValue]="true">Ativo</option>
+              <option [ngValue]="false">Inativo</option>
+            </select>
+          </div>
 
-        <div class="edit-actions">
-          <button type="button" (click)="salvarEdicao()">Salvar</button>
-          <button type="button" class="cancel-button" (click)="cancelarEdicao()">Cancelar</button>
-        </div>
+          <p *ngIf="erroEdicao" class="field-error" role="alert">{{ erroEdicao }}</p>
+          <div class="edit-actions">
+            <button type="submit" [disabled]="salvandoUsuario">
+              {{ salvandoUsuario ? 'Salvando...' : 'Salvar' }}
+            </button>
+            <button type="button" class="cancel-button" (click)="cancelarEdicao()">Cancelar</button>
+          </div>
+        </form>
       </section>
     </div>
   </div>
