@@ -61,4 +61,8 @@ export class InspecaoApiService {
   atualizar(id: number, request: InspecaoRequestApi): Observable<InspecaoApi> {
     return this.http.put<InspecaoApi>(`${this.url}/${id}`, request);
   }
+
+  excluir(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
 }

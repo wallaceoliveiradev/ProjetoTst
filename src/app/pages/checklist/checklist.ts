@@ -84,6 +84,7 @@ export class Checklist implements OnInit, OnDestroy {
   erroCarregamento = '';
   erroSalvamento = false;
   inspecaoEditandoId: number | null = null;
+  excluindoInspecaoId: number | null = null;
   inspecoesSalvas: InspecaoApi[] = [];
 
   tiposInspecao: TipoInspecao[] = [
@@ -310,6 +311,34 @@ export class Checklist implements OnInit, OnDestroy {
     }
 
     this.abrirInspecaoExemplo(registro);
+  }
+
+  excluirInspecao(registro: InspecaoRecente): void {
+    if (registro.origem !== 'api' || this.excluindoInspecaoId !== null) return;
+
+    const confirmar = window.confirm(
+      `Deseja realmente excluir a inspeção "${registro.tipo}"? Esta ação não pode ser desfeita.`,
+    );
+    if (!confirmar) return;
+
+    this.excluindoInspecaoId = registro.id;
+    this.feedbackSalvamento = '';
+    this.erroSalvamento = false;
+    this.inspecaoApi.excluir(registro.id).subscribe({
+      next: () => {
+        this.inspecoesSalvas = this.inspecoesSalvas.filter((inspecao) => inspecao.id !== registro.id);
+        this.excluindoInspecaoId = null;
+        this.feedbackSalvamento = 'Inspeção excluída com sucesso.';
+      },
+      error: (erro: HttpErrorResponse) => {
+        this.excluindoInspecaoId = null;
+        this.feedbackSalvamento = this.mensagemErroApi(
+          erro,
+          'Não foi possível excluir a inspeção. Tente novamente.',
+        );
+        this.erroSalvamento = true;
+      },
+    });
   }
 
   private abrirInspecaoExemplo(registro: InspecaoRecente): void {

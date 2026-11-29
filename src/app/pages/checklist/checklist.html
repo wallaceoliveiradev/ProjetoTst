@@ -133,15 +133,32 @@
                   </div>
                 </td>
                 <td>
-                  <button
-                    type="button"
-                    class="icon-button"
-                    (click)="abrirInspecaoRecente(registro)"
-                    [attr.aria-label]="'Abrir ' + registro.tipo"
-                    title="Visualizar inspeção"
-                  >
-                    <i class="bi bi-eye"></i>
-                  </button>
+                  <div style="display: flex; gap: 8px">
+                    <button
+                      type="button"
+                      class="icon-button"
+                      (click)="abrirInspecaoRecente(registro)"
+                      [attr.aria-label]="'Abrir ' + registro.tipo"
+                      title="Visualizar inspeção"
+                    >
+                      <i class="bi bi-eye"></i>
+                    </button>
+                    @if (registro.origem === 'api') {
+                      <button
+                        type="button"
+                        class="icon-button"
+                        (click)="excluirInspecao(registro)"
+                        [disabled]="excluindoInspecaoId !== null"
+                        [style.border-color]="'var(--sst-danger)'"
+                        [style.color]="'var(--sst-danger)'"
+                        [style.background]="'var(--sst-danger-soft)'"
+                        [attr.aria-label]="'Excluir ' + registro.tipo"
+                        title="Excluir inspeção"
+                      >
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    }
+                  </div>
                 </td>
               </tr>
             }

@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
-import { interval, Subscription } from 'rxjs';
+import { finalize, interval, Subscription, TimeoutError, timeout } from 'rxjs';
 import { FormsModule, NgForm } from '@angular/forms';
 import {
   HistoricoTreinamento,
@@ -155,16 +155,28 @@ export class Treinamentos implements OnDestroy, OnInit {
     }
     this.salvando = true;
     this.limparMensagens();
-    this.treinamentoService.criar(this.obterDadosTreinamento()).subscribe({
-      next: (treinamento) => {
-        this.treinamentos.update((treinamentos) => [...treinamentos, treinamento]);
-        this.mensagemSucesso = 'Treinamento salvo com sucesso.';
-        this.salvando = false;
-        this.fecharFormulario();
-        this.mensagemSucesso = 'Treinamento salvo com sucesso.';
-      },
-      error: (erro: HttpErrorResponse) => this.finalizarErro(erro, 'salvar o treinamento'),
-    });
+    this.treinamentoService
+      .criar(this.obterDadosTreinamento())
+      .pipe(
+        timeout({ first: 120_000 }),
+        finalize(() => (this.salvando = false)),
+      )
+      .subscribe({
+        next: (treinamento) => {
+          this.treinamentos.update((treinamentos) => [...treinamentos, treinamento]);
+          this.fecharFormulario();
+          this.mensagemSucesso = 'Treinamento salvo com sucesso.';
+        },
+        error: (erro: HttpErrorResponse | TimeoutError) => {
+          if (erro instanceof TimeoutError) {
+            this.mensagemErro =
+              'A API não respondeu em 2 minutos. Confira a lista de treinamentos antes de tentar novamente para evitar duplicidade.';
+            this.carregarTreinamentos();
+            return;
+          }
+          this.definirErro(erro, 'salvar o treinamento');
+        },
+      });
   }
 
   atualizarTreinamento(): void {

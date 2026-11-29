@@ -72,6 +72,13 @@ public class InspecaoService {
         return InspecaoResponse.from(inspecoes.save(inspecao));
     }
 
+    @Transactional
+    public void excluir(Long id, String email) {
+        Usuario usuario = usuarioAutenticado(email);
+        Inspecao inspecao = encontrarPorUsuario(id, usuario);
+        inspecoes.delete(inspecao);
+    }
+
     private Usuario usuarioAutenticado(String email) {
         return usuarios.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
