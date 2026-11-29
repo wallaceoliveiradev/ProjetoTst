@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ParametroTreinamentoRepository extends JpaRepository<ParametroTreinamento, Long> {
+    void deleteByTreinamentoId(Long treinamentoId);
+
     List<ParametroTreinamento> findByTreinamentoIdOrderByCargoAsc(Long treinamentoId);
     List<ParametroTreinamento> findAllByOrderByTreinamentoNomeAscCargoAsc();
     Optional<ParametroTreinamento> findByTreinamentoIdAndCargoIgnoreCase(Long treinamentoId, String cargo);

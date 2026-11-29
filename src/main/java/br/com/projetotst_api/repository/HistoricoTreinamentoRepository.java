@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface HistoricoTreinamentoRepository extends JpaRepository<HistoricoTreinamento, Long> {
+    boolean existsByTreinamentoId(Long treinamentoId);
+
     interface ContagemPorRotulo {
         String getRotulo();
         Long getQuantidade();

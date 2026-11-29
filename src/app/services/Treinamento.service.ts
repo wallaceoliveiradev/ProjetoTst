@@ -72,6 +72,22 @@ export class TreinamentoService {
     );
   }
 
+  atualizarColaboradores(id: number, usuarioIds: number[]) {
+    return this.http.put<TreinamentoApiResponse>(
+      `${this.url}/${id}/colaboradores`,
+      usuarioIds,
+    ).pipe(
+      map((treinamento) => ({
+        ...treinamento,
+        status: statusDaApi[treinamento.status],
+      })),
+    );
+  }
+
+  excluir(id: number) {
+    return this.http.delete<void>(`${this.url}/${id}`);
+  }
+
   listarHistorico() {
     return this.http.get<HistoricoTreinamento[]>(`${this.url}/historico`);
   }

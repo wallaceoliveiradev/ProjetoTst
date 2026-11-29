@@ -5,6 +5,8 @@ import br.com.projetotst_api.entity.Treinamento;
 import br.com.projetotst_api.entity.Usuario;
 import br.com.projetotst_api.repository.TreinamentoRepository;
 import br.com.projetotst_api.repository.UsuarioRepository;
+import br.com.projetotst_api.repository.HistoricoTreinamentoRepository;
+import br.com.projetotst_api.repository.ParametroTreinamentoRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/treinamentos")
@@ -23,10 +26,16 @@ public class TreinamentoController {
 
     private final TreinamentoRepository treinamentoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final HistoricoTreinamentoRepository historicoRepository;
+    private final ParametroTreinamentoRepository parametroRepository;
 
-    public TreinamentoController(TreinamentoRepository treinamentoRepository, UsuarioRepository usuarioRepository) {
+    public TreinamentoController(TreinamentoRepository treinamentoRepository, UsuarioRepository usuarioRepository,
+                                 HistoricoTreinamentoRepository historicoRepository,
+                                 ParametroTreinamentoRepository parametroRepository) {
         this.treinamentoRepository = treinamentoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.historicoRepository = historicoRepository;
+        this.parametroRepository = parametroRepository;
     }
 
     @GetMapping
@@ -84,9 +93,38 @@ public class TreinamentoController {
                     treinamento.setValidade(dto.getValidade());
                     treinamento.setParticipantes(dto.getParticipantes());
                     treinamento.setStatus(dto.getStatus().name());
-                    treinamento.setColaboradores(resolverColaboradores(dto.getUsuarioIds()));
                     Treinamento atualizado = treinamentoRepository.save(treinamento);
                     return ResponseEntity.ok(TreinamentoResponse.from(atualizado));
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}/colaboradores")
+    @Transactional
+    public ResponseEntity<TreinamentoResponse> atualizarColaboradores(
+            @PathVariable Long id,
+            @RequestBody(required = false) List<Long> usuarioIds) {
+        return treinamentoRepository.findById(id)
+                .map(treinamento -> {
+                    treinamento.setColaboradores(resolverColaboradores(usuarioIds));
+                    Treinamento atualizado = treinamentoRepository.save(treinamento);
+                    return ResponseEntity.ok(TreinamentoResponse.from(atualizado));
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public ResponseEntity<?> excluir(@PathVariable Long id) {
+        return treinamentoRepository.findById(id)
+                .map(treinamento -> {
+                    if (historicoRepository.existsByTreinamentoId(id)) {
+                        return ResponseEntity.status(HttpStatus.CONFLICT)
+                                .body(Map.of("detail", "Este treinamento possui certificados registrados e não pode ser excluído para preservar o histórico."));
+                    }
+                    parametroRepository.deleteByTreinamentoId(id);
+                    treinamentoRepository.delete(treinamento);
+                    return ResponseEntity.noContent().build();
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

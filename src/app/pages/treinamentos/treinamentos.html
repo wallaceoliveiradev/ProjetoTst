@@ -165,6 +165,7 @@
             ></textarea>
           </div>
 
+          @if (!treinamentoEditando) {
           <div class="form-group">
             <span class="form-label" id="colaboradores-relacionados-label">Colaboradores relacionados</span>
             @if (colaboradoresAtivos.length === 0) {
@@ -221,6 +222,7 @@
               </div>
             }
           </div>
+          }
 
           <div class="form-actions">
             <button
@@ -285,26 +287,44 @@
                 <td>{{ treinamento.cargaHoraria }} h</td>
                 <td>{{ treinamento.validade }} meses</td>
                 <td>
-                  @if ((treinamento.usuarioIds ?? []).length === 0) {
-                    <span class="muted">Nenhum relacionado</span>
-                  } @else {
-                    <div class="related-users">
-                      @for (usuarioId of treinamento.usuarioIds ?? []; track usuarioId) {
-                        <span>{{ colaboradorDoId(usuarioId) }}</span>
-                      }
-                    </div>
-                  }
+                  <span
+                    class="related-count"
+                    [attr.aria-label]="(treinamento.usuarioIds ?? []).length + ' colaboradores relacionados'"
+                    >{{ (treinamento.usuarioIds ?? []).length }}</span
+                  >
                 </td>
-                <td>{{ treinamento.status }}</td>
+                <td>
+                  <span
+                    class="treinamento-status"
+                    [ngClass]="'treinamento-status-' + treinamento.status.toLowerCase()"
+                    >{{ treinamento.status }}</span
+                  >
+                </td>
                 @if (authService.isAdmin()) {
                   <td>
-                    <button
-                      type="button"
-                      class="btn-editar"
-                      (click)="editarTreinamento(treinamento)"
-                    >
-                      Editar
-                    </button>
+                    <div class="training-actions">
+                      <button
+                        type="button"
+                        class="btn-editar"
+                        (click)="editarTreinamento(treinamento)"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-relacionar"
+                        (click)="abrirRelacionamento(treinamento)"
+                      >
+                        Relacionar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-excluir-treinamento"
+                        (click)="excluirTreinamento(treinamento)"
+                      >
+                        Excluir
+                      </button>
+                    </div>
                   </td>
                 }
               </tr>
@@ -319,6 +339,79 @@
           </tbody>
         </table>
       </div>
+
+      @if (treinamentoRelacionando; as treinamento) {
+        <div class="relation-modal-backdrop" (click)="fecharRelacionamento()">
+          <section
+            class="relation-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="relation-modal-title"
+            (click)="$event.stopPropagation()"
+          >
+            <header class="relation-modal-header">
+              <div>
+                <h2 id="relation-modal-title">Relacionar colaboradores</h2>
+                <p>{{ treinamento.nome }}</p>
+              </div>
+              <button
+                type="button"
+                class="relation-modal-close"
+                aria-label="Fechar"
+                [disabled]="salvandoRelacionamento"
+                (click)="fecharRelacionamento()"
+              >
+                &times;
+              </button>
+            </header>
+
+            <p class="relation-modal-hint">
+              Selecione os colaboradores que devem estar relacionados. Desmarque para removê-los.
+            </p>
+            @if (mensagemErro) {
+              <p class="error-message" role="alert">{{ mensagemErro }}</p>
+            }
+            <div class="relation-modal-list" role="group" aria-label="Colaboradores disponíveis">
+              @for (colaborador of colaboradores(); track colaborador.id) {
+                <label class="colaborador-option">
+                  <input
+                    type="checkbox"
+                    [checked]="colaboradoresRelacionando.includes(colaborador.id)"
+                    (change)="alternarColaboradorRelacionado(colaborador.id, $event)"
+                  />
+                  <span>
+                    <strong>{{ colaborador.nome }}</strong>
+                    <small>{{ colaborador.cargo || 'Cargo não informado' }}</small>
+                  </span>
+                </label>
+              } @empty {
+                <p class="empty-message">Nenhum colaborador cadastrado.</p>
+              }
+            </div>
+            <footer class="relation-modal-actions">
+              <span>{{ colaboradoresRelacionando.length }} selecionados</span>
+              <div>
+                <button
+                  type="button"
+                  class="btn-cancelar"
+                  [disabled]="salvandoRelacionamento"
+                  (click)="fecharRelacionamento()"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="btn-salvar"
+                  [disabled]="salvandoRelacionamento"
+                  (click)="salvarRelacionamento()"
+                >
+                  {{ salvandoRelacionamento ? 'Salvando...' : 'Salvar relações' }}
+                </button>
+              </div>
+            </footer>
+          </section>
+        </div>
+      }
     </section>
   }
 

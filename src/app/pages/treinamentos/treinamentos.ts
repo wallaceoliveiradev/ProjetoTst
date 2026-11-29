@@ -42,7 +42,10 @@ export class Treinamentos implements OnDestroy, OnInit {
     this.abaSelecionada.set(valor);
   }
   salvando = false;
+  salvandoRelacionamento = false;
   treinamentoEditando: Treinamento | null = null;
+  treinamentoRelacionando: Treinamento | null = null;
+  colaboradoresRelacionando: number[] = [];
   mensagemErro: string | null = null;
   mensagemSucesso: string | null = null;
   colaboradores = signal<UsuarioApi[]>([]);
@@ -212,6 +215,86 @@ export class Treinamentos implements OnDestroy, OnInit {
     }
   }
 
+  abrirRelacionamento(treinamento: Treinamento): void {
+    if (!this.authService.isAdmin()) {
+      return;
+    }
+    this.limparMensagens();
+    this.treinamentoRelacionando = treinamento;
+    this.colaboradoresRelacionando = [...(treinamento.usuarioIds ?? [])];
+    if (this.colaboradores().length === 0) {
+      this.carregarColaboradores();
+    }
+  }
+
+  fecharRelacionamento(): void {
+    if (this.salvandoRelacionamento) {
+      return;
+    }
+    this.treinamentoRelacionando = null;
+    this.colaboradoresRelacionando = [];
+  }
+
+  alternarColaboradorRelacionado(usuarioId: number, evento: Event): void {
+    const elemento = evento.currentTarget;
+    if (!(elemento instanceof HTMLInputElement)) {
+      return;
+    }
+    const selecionados = new Set(this.colaboradoresRelacionando);
+    if (elemento.checked) {
+      selecionados.add(usuarioId);
+    } else {
+      selecionados.delete(usuarioId);
+    }
+    this.colaboradoresRelacionando = [...selecionados];
+  }
+
+  salvarRelacionamento(): void {
+    const treinamento = this.treinamentoRelacionando;
+    if (!this.authService.isAdmin() || !treinamento || this.salvandoRelacionamento) {
+      return;
+    }
+    this.salvandoRelacionamento = true;
+    this.limparMensagens();
+    this.treinamentoService
+      .atualizarColaboradores(treinamento.id, this.colaboradoresRelacionando)
+      .pipe(finalize(() => (this.salvandoRelacionamento = false)))
+      .subscribe({
+        next: (atualizado) => {
+          this.treinamentos.update((lista) =>
+            lista.map((item) => (item.id === atualizado.id ? atualizado : item)),
+          );
+          this.treinamentoRelacionando = null;
+          this.colaboradoresRelacionando = [];
+          this.mensagemSucesso = 'Colaboradores relacionados atualizados com sucesso.';
+        },
+        error: (erro: HttpErrorResponse) => this.definirErro(erro, 'atualizar os colaboradores'),
+      });
+  }
+
+  excluirTreinamento(treinamento: Treinamento): void {
+    if (
+      !this.authService.isAdmin() ||
+      this.salvando ||
+      typeof window === 'undefined' ||
+      !window.confirm(
+        `Tem certeza que deseja excluir o treinamento "${treinamento.nome}"? Esta ação não pode ser desfeita.`,
+      )
+    ) {
+      return;
+    }
+    this.salvando = true;
+    this.limparMensagens();
+    this.treinamentoService.excluir(treinamento.id).subscribe({
+      next: () => {
+        this.treinamentos.update((lista) => lista.filter((item) => item.id !== treinamento.id));
+        this.salvando = false;
+        this.mensagemSucesso = 'Treinamento excluído com sucesso.';
+      },
+      error: (erro: HttpErrorResponse) => this.finalizarErro(erro, 'excluir o treinamento'),
+    });
+  }
+
   alternarColaborador(usuarioId: number, evento: Event): void {
     const elemento = evento.currentTarget;
     if (!(elemento instanceof HTMLInputElement)) {
@@ -245,10 +328,6 @@ export class Treinamentos implements OnDestroy, OnInit {
     } else if (norma === 'NR-33' || norma === 'NR33') {
       this.novoTreinamento.validade = 12;
     }
-  }
-
-  colaboradorDoId(id: number): string {
-    return this.colaboradores().find((usuario) => usuario.id === id)?.nome ?? `Colaborador #${id}`;
   }
 
   selecionarTreinamentoDaConclusao(id: number): void {
@@ -590,6 +669,10 @@ export class Treinamentos implements OnDestroy, OnInit {
         erro.error?.detail ??
         erro.error?.message ??
         `A API rejeitou os dados ao ${acao}. Confira os campos e o arquivo anexado.`;
+    } else if (erro.status === 409) {
+      this.mensagemErro =
+        erro.error?.detail ??
+        `Não foi possível ${acao} porque o treinamento possui registros relacionados que precisam ser preservados.`;
     } else {
       this.mensagemErro = `Não foi possível ${acao} (HTTP ${erro.status}).`;
     }
