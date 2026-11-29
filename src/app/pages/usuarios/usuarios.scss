@@ -129,7 +129,7 @@ button + button {
 
 button:first-of-type {
   background: var(--sst-yellow);
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
   border: 1px solid var(--sst-yellow-deep);
   border-radius: 8px;
   min-height: 44px;
@@ -145,9 +145,9 @@ button:first-of-type {
   color: var(--sst-text);
 }
 .mensagem-alerta.mensagem-sucesso {
-  border-color: #86efac;
-  background: #ecfdf3;
-  color: #166534;
+  border-color: var(--sst-success);
+  background: var(--sst-success-soft);
+  color: var(--sst-success);
 }
 
 .edit-form {
@@ -289,7 +289,8 @@ button:first-of-type {
 table {
   width: 100%;
   border-collapse: collapse;
-  background: white;
+  background: var(--sst-surface);
+  color: var(--sst-text);
 }
 
 th,

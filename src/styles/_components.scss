@@ -63,7 +63,7 @@
   border: 1px solid var(--sst-yellow-deep);
   border-radius: 8px;
   background: var(--sst-yellow);
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -75,6 +75,7 @@
 .sst-button--secondary {
   border-color: var(--sst-border);
   background: var(--sst-surface);
+  color: var(--sst-text);
 }
 .sst-badge {
   display: inline-flex;

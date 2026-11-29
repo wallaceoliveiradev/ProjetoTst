@@ -14,7 +14,7 @@
   overflow-y: auto;
   padding: 20px 12px;
   background: var(--sst-sidebar);
-  color: var(--sst-surface);
+  color: #f5f3ea;
 }
 .brand {
   margin: 0 0.75rem 1rem;
@@ -92,7 +92,7 @@
 }
 .sidebar nav a.active {
   background: var(--sst-yellow);
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
 }
 .sidebar nav a:focus-visible {
   outline-color: var(--sst-yellow);

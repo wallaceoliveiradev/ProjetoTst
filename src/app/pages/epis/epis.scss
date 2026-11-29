@@ -66,8 +66,8 @@ button {
     border-color 0.2s;
 
   &:hover {
-    background-color: #f0f0f0;
-    color: #000;
+    background-color: var(--sst-bg);
+    color: var(--sst-text);
   }
 
   &.active {
@@ -134,7 +134,7 @@ button {
     width: 100%;
 
     &:focus {
-      border-color: #007bff;
+      border-color: var(--sst-yellow-deep);
     }
   }
 
@@ -168,7 +168,7 @@ button {
   padding: 10px 18px;
 
   &:hover {
-    background: #dfe3e6;
+    background: var(--sst-bg);
   }
 
   background: var(--sst-surface);
@@ -192,7 +192,7 @@ button {
 
   background: var(--sst-yellow);
 
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
 
   border: 1px solid var(--sst-yellow-deep);
 
@@ -247,7 +247,7 @@ button {
   }
 
   strong {
-    color: var(--charcoal);
+    color: var(--sst-text);
     font-size: 30px;
     line-height: 1;
   }
@@ -368,7 +368,7 @@ button {
 
 .priority-neutral,
 .status-neutral {
-  background: #eceff1;
+  background: var(--sst-bg);
   color: var(--sst-muted);
 }
 
@@ -411,7 +411,7 @@ th {
   border: none;
   margin-top: 26px;
   border-radius: 5px;
-  color: #f7f7f7;
+  color: var(--sst-surface);
   cursor: pointer;
   flex: 0 0 auto;
   padding: 8px 12px;
@@ -516,7 +516,7 @@ th {
   max-width: 440px;
 
   p {
-    color: #444;
+    color: var(--sst-text);
   }
 
   .delete-item-name {

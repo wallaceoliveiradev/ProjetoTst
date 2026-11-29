@@ -5,6 +5,20 @@
     <title>Crisântemos | SST</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      let modoTema = 'sistema';
+      try {
+        modoTema = localStorage.getItem('sst-tema') || 'sistema';
+      } catch {
+        // Usa a preferência do dispositivo quando o armazenamento está indisponível.
+      }
+      const temaEscuro =
+        modoTema === 'escuro' ||
+        (modoTema !== 'claro' &&
+          typeof matchMedia === 'function' &&
+          matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.tema = temaEscuro ? 'escuro' : 'claro';
+    </script>
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link
       rel="stylesheet"

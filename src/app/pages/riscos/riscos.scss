@@ -15,7 +15,7 @@
   padding: 14px 20px;
   cursor: pointer;
   background: var(--sst-yellow);
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
   border: 1px solid var(--sst-yellow-deep);
   border-radius: 8px;
   min-height: 44px;
@@ -45,7 +45,7 @@
   border-radius: 16px;
   display: grid;
   place-items: center;
-  color: white;
+  color: var(--sst-text);
 }
 
 .summary-warning {
@@ -115,6 +115,7 @@
   background: transparent;
   width: 100%;
   padding: 10px 0;
+  color: var(--sst-text);
 }
 
 .filter-controls {
@@ -138,7 +139,8 @@
   border: 1px solid var(--sst-border);
   border-radius: 14px;
   padding: 14px 16px;
-  background: white;
+  background: var(--sst-surface);
+  color: var(--sst-text);
 }
 
 .filter-actions {
@@ -158,7 +160,7 @@
 
 .btn-filter {
   background: var(--sst-yellow);
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
   border: 1px solid var(--sst-yellow-deep);
   border-radius: 8px;
   min-height: 44px;
@@ -184,7 +186,8 @@
 .riscos-table-card table {
   width: 100%;
   border-collapse: collapse;
-  background: white;
+  background: var(--sst-surface);
+  color: var(--sst-text);
 }
 
 .riscos-table-card th,
@@ -273,7 +276,7 @@
   height: 42px;
   border: 1px solid var(--sst-border);
   border-radius: 14px;
-  background: white;
+  background: var(--sst-surface);
   display: grid;
   place-items: center;
   color: var(--sst-muted);
@@ -284,16 +287,16 @@
 
 .action-btn.view {
   color: var(--sst-warning);
-  border-color: #f3d27a;
+  border-color: var(--sst-yellow-deep);
 }
 
 .action-btn.edit {
-  color: #2563eb;
-  border-color: #bfdbfe;
+  color: var(--sst-warning);
+  border-color: var(--sst-border);
 }
 
 .action-btn.more {
-  color: #9ca3af;
+  color: var(--sst-muted);
 }
 
 .riscos-message {
@@ -303,12 +306,12 @@
 }
 
 .riscos-message.error {
-  border: 1px solid #fecaca;
+  border: 1px solid var(--sst-danger);
   color: var(--sst-danger);
 }
 
 .riscos-message.success {
-  border: 1px solid #bbf7d0;
+  border: 1px solid var(--sst-success);
   color: var(--sst-success);
 }
 
@@ -346,6 +349,7 @@
   border: 1px solid var(--sst-border);
   border-radius: 14px;
   background: var(--sst-surface);
+  color: var(--sst-text);
 }
 
 .risco-form-card .filter-actions {

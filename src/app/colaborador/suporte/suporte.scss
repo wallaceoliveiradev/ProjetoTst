@@ -89,7 +89,7 @@ textarea {
   border: 1px solid var(--sst-border);
   border-radius: 9px;
   padding: 12px 13px;
-  background: #fff;
+  background: var(--sst-surface);
   color: var(--sst-text);
   font: inherit;
   font-size: 15px;
@@ -138,7 +138,7 @@ a:focus-visible {
 
 .primary-button {
   background: var(--sst-yellow);
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
 }
 
 .secondary-button {
@@ -148,8 +148,8 @@ a:focus-visible {
 }
 
 .danger-button {
-  background: #a32020;
-  color: #fff;
+  background: var(--sst-danger);
+  color: var(--sst-surface);
 }
 
 button:disabled {
@@ -175,13 +175,13 @@ button:disabled {
 }
 
 .feedback.error {
-  color: #a32020;
-  background: #fff0ef;
+  color: var(--sst-danger);
+  background: var(--sst-danger-soft);
 }
 
 .feedback.success {
-  color: #17633f;
-  background: #e9f5ed;
+  color: var(--sst-success);
+  background: var(--sst-success-soft);
 }
 
 .admin-layout {
@@ -218,7 +218,7 @@ button:disabled {
 .message-row:hover,
 .message-row.selected {
   border-radius: 8px;
-  background: #f7f8f4;
+  background: var(--sst-bg);
 }
 
 .message-row.unread strong {
@@ -253,7 +253,7 @@ button:disabled {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #a32020;
+  background: var(--sst-danger);
 }
 
 .detail-heading {
@@ -268,15 +268,15 @@ button:disabled {
   flex: none;
   padding: 5px 9px;
   border-radius: 99px;
-  color: #8a4b00;
-  background: #fff3d2;
+  color: var(--sst-warning);
+  background: var(--sst-yellow-soft);
   font-size: 12px;
   font-weight: 700;
 }
 
 .status.read {
-  color: #17633f;
-  background: #e9f5ed;
+  color: var(--sst-success);
+  background: var(--sst-success-soft);
 }
 
 .sender-data {
@@ -307,7 +307,7 @@ button:disabled {
   margin: 0;
   padding: 14px;
   border-radius: 8px;
-  background: #f7f8f4;
+  background: var(--sst-bg);
   color: var(--sst-text);
   white-space: pre-wrap;
   overflow-wrap: anywhere;

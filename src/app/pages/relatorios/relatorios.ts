@@ -38,7 +38,13 @@ const tiposDisponiveis: Array<{ valor: TipoRelatorio; rotulo: string }> = [
   { valor: 'checklist', rotulo: 'Checklist de Segurança' },
 ];
 
-const coresGrafico = ['#f4bf1d', '#17633f', '#58665d', '#805000', '#9da99f'];
+const coresGrafico = [
+  'var(--sst-chart-1)',
+  'var(--sst-chart-2)',
+  'var(--sst-chart-3)',
+  'var(--sst-chart-4)',
+  'var(--sst-chart-5)',
+];
 
 @Component({
   selector: 'app-relatorios',
@@ -191,7 +197,7 @@ export class Relatorios implements OnInit, OnDestroy {
     const epis = this.episPorTipo;
     const total = epis.reduce((soma, epi) => soma + epi.quantidade, 0);
     if (total === 0) {
-      return '#e5e7eb';
+      return 'var(--sst-border)';
     }
 
     let acumulado = 0;

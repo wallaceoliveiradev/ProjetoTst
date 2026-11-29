@@ -144,8 +144,8 @@
     font: inherit;
 
     &:focus {
-      border-color: #3975b7;
-      outline: 3px solid rgb(57 117 183 / 14%);
+      border-color: var(--sst-yellow-deep);
+      outline: 3px solid var(--sst-yellow-soft);
     }
   }
 
@@ -245,7 +245,7 @@
 
   background: var(--sst-yellow);
 
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
 
   border: 1px solid var(--sst-yellow-deep);
 
@@ -271,7 +271,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #175cd3;
+  color: var(--sst-warning);
   cursor: pointer;
   font: inherit;
   text-align: left;
@@ -337,7 +337,7 @@ tbody tr:last-child td {
     padding: 3px 7px;
     border-radius: 999px;
     background: var(--sst-yellow-soft);
-    color: #3538cd;
+    color: var(--sst-warning);
     font-size: 12px;
   }
 }
@@ -388,7 +388,7 @@ tbody tr:last-child td {
 }
 
 .status-substituido {
-  background: #eef2f6;
+  background: var(--sst-bg);
   color: var(--sst-muted);
 }
 
@@ -406,14 +406,14 @@ tbody tr:last-child td {
   justify-content: space-between;
   gap: 18px;
   padding: 18px;
-  border: 1px solid #f2cf77;
+  border: 1px solid var(--sst-yellow-deep);
   border-left: 4px solid var(--sst-warning);
   border-radius: 8px;
-  background: #fffcf5;
+  background: var(--sst-yellow-soft);
 }
 
 .renewal-expired {
-  border-color: #fda29b;
+  border-color: var(--sst-danger);
   border-left-color: var(--sst-danger);
   background: var(--sst-danger-soft);
 }

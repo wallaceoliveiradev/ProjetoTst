@@ -24,6 +24,11 @@ select,
 textarea {
   font: inherit;
 }
+input,
+select,
+textarea {
+  color: var(--sst-text);
+}
 img {
   max-width: 100%;
   display: block;

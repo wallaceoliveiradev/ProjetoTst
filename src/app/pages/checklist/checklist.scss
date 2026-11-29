@@ -17,7 +17,6 @@
   min-width: 0;
   background: transparent;
   --navy: var(--sst-sidebar);
-  --navy-light: #253b30;
   --yellow: var(--sst-yellow);
   --yellow-dark: var(--sst-yellow-deep);
   --surface: var(--sst-surface);
@@ -130,7 +129,7 @@ textarea:focus-visible {
 
 .button-primary {
   background: var(--yellow);
-  color: #171b22;
+  color: var(--sst-on-yellow);
   box-shadow: 0 3px 8px rgba(177, 127, 13, 0.12);
 }
 
@@ -140,13 +139,13 @@ textarea:focus-visible {
 
 .button-secondary {
   background: var(--sst-surface);
-  border-color: #ded8cd;
-  color: #323947;
+  border-color: var(--sst-border);
+  color: var(--sst-text);
 }
 
 .button-secondary:hover {
   background: var(--sst-bg);
-  border-color: #d4b967;
+  border-color: var(--sst-yellow-deep);
 }
 
 /* Mensagem de retorno */
@@ -156,10 +155,10 @@ textarea:focus-visible {
   align-items: flex-start;
   gap: 10px;
   padding: 14px 16px;
-  border: 1px solid #ead7a2;
+  border: 1px solid var(--sst-yellow-deep);
   border-radius: 12px;
   background: var(--sst-yellow-soft);
-  color: #725614;
+  color: var(--sst-warning);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -204,7 +203,7 @@ textarea:focus-visible {
 
 .stat-icon-neutral {
   background: var(--sst-yellow-soft);
-  color: #a17a22;
+  color: var(--sst-warning);
 }
 
 .stat-icon-success {
@@ -238,7 +237,7 @@ textarea:focus-visible {
 }
 
 .stat-label {
-  color: #777e89;
+  color: var(--sst-muted);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -256,7 +255,7 @@ textarea:focus-visible {
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(var(--yellow) var(--percentual, 0%), #eae8e1 0);
+  background: conic-gradient(var(--yellow) var(--percentual, 0%), var(--sst-border) 0);
 }
 
 .conformity-ring::before {
@@ -274,7 +273,7 @@ textarea:focus-visible {
 
 .conformity-ring span {
   z-index: 1;
-  color: #202737;
+  color: var(--sst-text);
   font-size: 12px;
   font-weight: 800;
 }
@@ -306,7 +305,7 @@ textarea:focus-visible {
 
 .section-heading-icon {
   background: var(--sst-yellow-soft);
-  color: #98711b;
+  color: var(--sst-warning);
 }
 
 .section-heading h2,
@@ -314,7 +313,7 @@ textarea:focus-visible {
 .verification-header h2,
 .history-heading h2 {
   margin: 0;
-  color: #1b2331;
+  color: var(--sst-text);
   font-size: 1.08rem;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -348,7 +347,7 @@ textarea:focus-visible {
 }
 
 .field-group label {
-  color: #525968;
+  color: var(--sst-muted);
   font-size: 12px;
   font-weight: 750;
 }
@@ -359,10 +358,10 @@ textarea:focus-visible {
   min-width: 0;
   min-height: 43px;
   padding: 10px 12px;
-  border: 1px solid #e6e0d5;
+  border: 1px solid var(--sst-border);
   border-radius: 9px;
   background: var(--sst-surface);
-  color: #293142;
+  color: var(--sst-text);
   font-size: 12px;
   transition:
     border-color 160ms ease,
@@ -370,11 +369,11 @@ textarea:focus-visible {
 }
 
 .field-control::placeholder {
-  color: #9a9eaa;
+  color: var(--sst-muted);
 }
 
 .field-control:focus {
-  border-color: #d9ae36;
+  border-color: var(--sst-yellow-deep);
   box-shadow: 0 0 0 3px rgba(242, 189, 53, 0.12);
 }
 
@@ -513,7 +512,7 @@ textarea:focus-visible {
   align-items: flex-start;
   gap: 8px;
   padding-top: 13px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--sst-border);
   font-size: 12px;
   line-height: 1.55;
   color: var(--sst-muted);
@@ -814,7 +813,7 @@ textarea:focus-visible {
 }
 
 .observation-input:focus {
-  border-color: #d6b446;
+  border-color: var(--sst-yellow-deep);
 }
 
 /* Não conformidades */
@@ -847,7 +846,7 @@ textarea:focus-visible {
 .issues-table th {
   padding: 12px 10px;
   background: var(--sst-bg);
-  color: #646b76;
+  color: var(--sst-muted);
   font-size: 12px;
   font-weight: 800;
   text-align: left;
@@ -855,8 +854,8 @@ textarea:focus-visible {
 
 .issues-table td {
   padding: 10px;
-  border-bottom: 1px solid #eeeae2;
-  color: #353d4b;
+  border-bottom: 1px solid var(--sst-border);
+  color: var(--sst-text);
   font-size: 12px;
 }
 
@@ -888,7 +887,7 @@ textarea:focus-visible {
   align-items: center;
   gap: 8px;
   padding: 30px 15px;
-  border: 1px dashed #ddd8cd;
+  border: 1px dashed var(--sst-border);
   border-radius: 11px;
   background: var(--sst-surface);
   text-align: center;
@@ -900,7 +899,7 @@ textarea:focus-visible {
 }
 
 .empty-issues strong {
-  color: #384252;
+  color: var(--sst-text);
   font-size: 12px;
 }
 
@@ -946,7 +945,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 1px solid #e3ded3;
+  border: 1px solid var(--sst-border);
   border-radius: 10px;
   aspect-ratio: 1.1;
 }
@@ -973,7 +972,7 @@ textarea:focus-visible {
   border: 0;
   border-radius: 8px;
   background: rgba(16, 24, 39, 0.88);
-  color: var(--sst-surface);
+  color: #fff;
   cursor: pointer;
   min-width: 44px;
   min-height: 44px;
@@ -984,7 +983,7 @@ textarea:focus-visible {
   gap: 7px;
   border-style: dashed;
   background: var(--sst-surface);
-  color: #656d79;
+  color: var(--sst-muted);
   cursor: pointer;
   text-align: center;
   transition:
@@ -993,7 +992,7 @@ textarea:focus-visible {
 }
 
 .evidence-upload:hover {
-  border-color: #d4ac3b;
+  border-color: var(--sst-yellow-deep);
   background: var(--sst-yellow-soft);
 }
 
@@ -1071,9 +1070,9 @@ textarea:focus-visible {
 }
 .history-table th {
   padding: 13px 15px;
-  border-top: 1px solid #f0ede6;
-  border-bottom: 1px solid #eae5db;
-  color: #5e6571;
+  border-top: 1px solid var(--sst-border);
+  border-bottom: 1px solid var(--sst-border);
+  color: var(--sst-muted);
   font-size: 12px;
   font-weight: 800;
   text-align: left;
@@ -1081,8 +1080,8 @@ textarea:focus-visible {
 }
 .history-table td {
   padding: 13px 15px;
-  border-bottom: 1px solid #f0ede6;
-  color: #333b49;
+  border-bottom: 1px solid var(--sst-border);
+  color: var(--sst-text);
   font-size: 12px;
   vertical-align: middle;
 }
@@ -1113,7 +1112,7 @@ textarea:focus-visible {
   gap: 9px;
 }
 .history-progress strong {
-  color: #343c49;
+  color: var(--sst-text);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -1122,7 +1121,7 @@ textarea:focus-visible {
   height: 6px;
   overflow: hidden;
   border-radius: 99px;
-  background: #e8e7e1;
+  background: var(--sst-border);
 }
 .progress-track > span {
   display: block;
@@ -1139,10 +1138,10 @@ textarea:focus-visible {
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid #e5dfd4;
+  border: 1px solid var(--sst-border);
   border-radius: 8px;
   background: var(--sst-surface);
-  color: #4b5360;
+  color: var(--sst-muted);
   cursor: pointer;
   transition:
     border-color 150ms ease,
@@ -1152,7 +1151,7 @@ textarea:focus-visible {
   min-height: 44px;
 }
 .icon-button:hover {
-  border-color: #d7b64e;
+  border-color: var(--sst-yellow-deep);
   background: var(--sst-yellow-soft);
   color: var(--sst-warning);
 }
@@ -1163,12 +1162,12 @@ textarea:focus-visible {
 .record-origin {
   display: block;
   margin-top: 4px;
-  color: #8a6a1e;
+  color: var(--sst-warning);
   font-size: 12px;
   font-weight: 700;
 }
 .feedback-message-error {
-  border-color: #e5b6b4;
+  border-color: var(--sst-danger);
   background: var(--sst-danger-soft);
   color: var(--sst-danger);
 }
@@ -1177,7 +1176,7 @@ textarea:focus-visible {
 .selector-screen {
   min-width: 0;
   padding: clamp(20px, 2.4vw, 32px);
-  border: 1px solid #e8e2d8;
+  border: 1px solid var(--sst-border);
   background: var(--sst-surface);
   border-radius: var(--sst-radius);
   box-shadow: none;
@@ -1214,7 +1213,7 @@ textarea:focus-visible {
   min-width: 0;
   min-height: 205px;
   padding: 20px 14px 15px;
-  color: #222a37;
+  color: var(--sst-text);
   text-align: center;
   cursor: pointer;
   transition:
@@ -1229,8 +1228,8 @@ textarea:focus-visible {
 }
 .inspection-type-card:hover {
   transform: translateY(-2px);
-  border-color: #d9b33e;
-  background: #fffdf7;
+  border-color: var(--sst-yellow-deep);
+  background: var(--sst-yellow-soft);
   box-shadow: 0 5px 15px rgba(45, 38, 15, 0.055);
 }
 .inspection-type-card:focus-visible {
@@ -1244,7 +1243,7 @@ textarea:focus-visible {
   flex: 0 0 auto;
   place-items: center;
   margin-bottom: 14px;
-  border: 1px solid #f1e6c5;
+  border: 1px solid var(--sst-yellow-deep);
   border-radius: 13px;
   background: var(--sst-yellow-soft);
   color: var(--sst-warning);
@@ -1252,7 +1251,7 @@ textarea:focus-visible {
 }
 .inspection-type-card strong {
   display: block;
-  color: #1e2633;
+  color: var(--sst-text);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.35;
@@ -1260,7 +1259,7 @@ textarea:focus-visible {
 .inspection-type-card > span:not(.inspection-type-icon):not(.type-card-action) {
   display: block;
   margin-top: 9px;
-  color: #707782;
+  color: var(--sst-muted);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -1270,7 +1269,7 @@ textarea:focus-visible {
   gap: 6px;
   margin-top: auto;
   padding-top: 13px;
-  color: #95701a;
+  color: var(--sst-warning);
   font-size: 12px;
   font-weight: 800;
 }
@@ -1281,10 +1280,10 @@ textarea:focus-visible {
   gap: 18px;
   margin-top: 25px;
   padding-top: 18px;
-  border-top: 1px solid #efebe4;
+  border-top: 1px solid var(--sst-border);
 }
 .selector-footer > span {
-  color: #777e89;
+  color: var(--sst-muted);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -1294,19 +1293,19 @@ textarea:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 11px;
-  color: #8b8f97;
+  color: var(--sst-muted);
   font-size: 12px;
 }
 .breadcrumb button {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #8a6a1e;
+  color: var(--sst-warning);
   font: inherit;
   cursor: pointer;
 }
 .breadcrumb button:hover {
-  color: #5d4510;
+  color: var(--sst-yellow-deep);
   text-decoration: underline;
 }
 .breadcrumb i {
@@ -1315,7 +1314,7 @@ textarea:focus-visible {
 .issue-action {
   width: 30px;
   height: 30px;
-  color: #8b6d1d;
+  color: var(--sst-warning);
   min-width: 44px;
   min-height: 44px;
 }
@@ -1358,7 +1357,6 @@ textarea:focus-visible {
     min-width: 0;
     background: transparent;
     --navy: var(--sst-sidebar);
-    --navy-light: #253b30;
     --yellow: var(--sst-yellow);
     --yellow-dark: var(--sst-yellow-deep);
     --surface: var(--sst-surface);
@@ -1620,7 +1618,6 @@ textarea:focus-visible {
     min-width: 0;
     background: transparent;
     --navy: var(--sst-sidebar);
-    --navy-light: #253b30;
     --yellow: var(--sst-yellow);
     --yellow-dark: var(--sst-yellow-deep);
     --surface: var(--sst-surface);

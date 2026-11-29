@@ -11,6 +11,22 @@
     />
   </div>
   <div class="topbar-right">
+    <label class="tema-switch">
+      <i
+        class="bi"
+        aria-hidden="true"
+        [class.bi-sun-fill]="!tema.escuro()"
+        [class.bi-moon-stars-fill]="tema.escuro()"
+      ></i>
+      <input
+        type="checkbox"
+        role="switch"
+        aria-label="Modo escuro"
+        [checked]="tema.escuro()"
+        (change)="tema.alternar()"
+      />
+      <span class="tema-trilho" aria-hidden="true"></span>
+    </label>
     @if (authService.isAdmin()) {
       <div class="notification-center" (keydown.escape)="fecharNotificacoes()">
         <button
@@ -84,6 +100,15 @@
         <a routerLink="/sistema/perfil" (click)="fecharConta($event)"
           ><i class="bi bi-person" aria-hidden="true"></i> Meu perfil</a
         >
+        <button
+          type="button"
+          class="tema-automatico"
+          [attr.aria-pressed]="tema.modo() === 'sistema'"
+          (click)="tema.definir('sistema'); fecharConta($event)"
+        >
+          <i class="bi bi-circle-half" aria-hidden="true"></i>
+          Seguir tema do dispositivo
+        </button>
         <button type="button" (click)="logout()">
           <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sair
         </button>

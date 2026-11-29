@@ -59,7 +59,7 @@ p {
   border-radius: var(--sst-radius);
 }
 .risk-error {
-  color: #a32020;
+  color: var(--sst-danger);
 }
 article {
   padding: 24px;
@@ -79,7 +79,7 @@ a {
   padding: 10px 16px;
   border-radius: 8px;
   background: var(--sst-yellow);
-  color: var(--sst-text);
+  color: var(--sst-on-yellow);
   font-weight: 600;
   text-decoration: none;
 }

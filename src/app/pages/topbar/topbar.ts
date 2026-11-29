@@ -5,6 +5,7 @@ import { MensagemSuporte, SuporteApiService } from '../../services/suporte-api.s
 import { AuthService } from '../../services/auth.service'; // 👈 importe o serviço
 import { NotificacaoAdminApiService, NotificacaoBloqueio } from '../../services/notificacao-admin-api.service';
 import { EpisApiService, SolicitacaoEpiApi } from '../../services/epis-api.service';
+import { TemaService } from '../../services/tema.service';
 
 interface SolicitacaoEpi {
   id: number;
@@ -54,6 +55,7 @@ export class Topbar implements OnInit, OnDestroy {
     private notificacaoApi: NotificacaoAdminApiService,
     private suporteApi: SuporteApiService,
     private episApi: EpisApiService,
+    public tema: TemaService,
   ) {}
 
   ngOnInit(): void {

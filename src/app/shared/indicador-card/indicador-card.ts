@@ -61,7 +61,7 @@ import { RouterLink } from '@angular/router';
     }
     .indicator-card:hover {
       border-color: var(--sst-yellow-deep);
-      background: #fffdf5;
+      background: var(--sst-yellow-soft);
     }
   `,
 })
