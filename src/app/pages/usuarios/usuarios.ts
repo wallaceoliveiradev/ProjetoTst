@@ -42,6 +42,7 @@ interface CadastroUsuario {
   senha: string;
   cargo: string;
   perfil: Perfil;
+  dataAdmissao: string;
 }
 
 @Component({
@@ -536,6 +537,7 @@ export class UsuariosComponent implements OnInit {
       .cadastrar({
         ...this.novoUsuario,
         status: 'ATIVO',
+        dataAdmissao: this.novoUsuario.dataAdmissao || null,
       })
       .subscribe({
         next: () => {
@@ -579,6 +581,7 @@ export class UsuariosComponent implements OnInit {
       senha: '',
       cargo: '',
       perfil: 'colaborador',
+      dataAdmissao: '',
     };
   }
 

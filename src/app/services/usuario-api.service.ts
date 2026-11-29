@@ -29,6 +29,7 @@ export interface UsuarioCadastroApi {
   perfil: Perfil;
   cargo: string;
   status: 'ATIVO' | 'INATIVO';
+  dataAdmissao?: string | null;
 }
 
 export type UsuarioEdicaoApi = Omit<UsuarioCadastroApi, 'senha'>;

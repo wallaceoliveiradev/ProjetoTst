@@ -59,6 +59,7 @@ public class UsuarioController {
         Usuario usuario = new Usuario(request.nome(), request.email(),
                 passwordEncoder.encode(request.senha()),
                 perfilOuPadrao(request.perfil()), request.cargo(), statusOuPadrao(request.status()));
+        usuario.setDataAdmissao(request.dataAdmissao());
         return ResponseEntity.status(HttpStatus.CREATED).body(UsuarioResponse.from(repository.save(usuario)));
     }
 
@@ -71,6 +72,7 @@ public class UsuarioController {
         usuario.setPerfil(perfilOuPadrao(request.perfil()));
         usuario.setCargo(request.cargo());
         usuario.setStatus(statusOuPadrao(request.status()));
+        usuario.setDataAdmissao(request.dataAdmissao());
         return UsuarioResponse.from(repository.save(usuario));
     }
 

@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
 public record UsuarioRequest(
         @NotBlank String nome,
@@ -11,6 +12,7 @@ public record UsuarioRequest(
         @NotBlank @Size(min = 6) String senha,
         String perfil,
         String cargo,
-        String status
+        String status,
+        LocalDate dataAdmissao
 ) {
 }

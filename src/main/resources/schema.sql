@@ -2,6 +2,9 @@
 ALTER TABLE usuario
     ADD COLUMN IF NOT EXISTS tentativas_login_falhas INT NOT NULL DEFAULT 0;
 
+ALTER TABLE usuario
+    ADD COLUMN IF NOT EXISTS data_admissao DATE NULL;
+
 CREATE TABLE IF NOT EXISTS notificacao_admin (
     id BIGINT NOT NULL AUTO_INCREMENT,
     usuario_id BIGINT NOT NULL,
