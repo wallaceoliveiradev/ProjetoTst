@@ -166,24 +166,60 @@
           </div>
 
           <div class="form-group">
-            <span class="form-label">Colaboradores relacionados</span>
+            <span class="form-label" id="colaboradores-relacionados-label">Colaboradores relacionados</span>
             @if (colaboradoresAtivos.length === 0) {
               <p class="empty-message">Nenhum colaborador ativo encontrado.</p>
-            }
-            <div class="collaborator-list">
-              @for (colaborador of colaboradoresAtivos; track colaborador.id) {
-                <label class="colaborador-option">
-                  <input
-                    type="checkbox"
-                    [checked]="novoTreinamento.usuarioIds?.includes(colaborador.id) || false"
-                    (change)="alternarColaborador(colaborador.id, $event)"
-                  />
-                  <span
-                    >{{ colaborador.nome }} <small>{{ colaborador.email }}</small></span
+            } @else {
+              <div class="colaborador-picker">
+                <button
+                  #botaoColaboradores
+                  type="button"
+                  class="colaborador-picker-button"
+                  aria-labelledby="colaboradores-relacionados-label"
+                  [attr.aria-expanded]="colaboradoresAbertos"
+                  aria-controls="lista-colaboradores-treinamento"
+                  (click)="alternarListaColaboradores()"
+                  (keydown.escape)="fecharListaColaboradores(botaoColaboradores)"
+                >
+                  <span>
+                    @if ((novoTreinamento.usuarioIds ?? []).length === 0) {
+                      Selecione colaboradores (opcional)
+                    } @else {
+                      {{ novoTreinamento.usuarioIds?.length }} colaboradores selecionados
+                    }
+                  </span>
+                  <i
+                    class="bi"
+                    [class.bi-chevron-down]="!colaboradoresAbertos"
+                    [class.bi-chevron-up]="colaboradoresAbertos"
+                    aria-hidden="true"
+                  ></i>
+                </button>
+                @if (colaboradoresAbertos) {
+                  <div
+                    class="collaborator-list"
+                    id="lista-colaboradores-treinamento"
+                    role="group"
+                    aria-label="Selecione os colaboradores do treinamento"
+                    (keydown.escape)="fecharListaColaboradores(botaoColaboradores)"
                   >
-                </label>
-              }
-            </div>
+                    @for (colaborador of colaboradoresAtivos; track colaborador.id) {
+                      <label class="colaborador-option">
+                        <input
+                          type="checkbox"
+                          [checked]="novoTreinamento.usuarioIds?.includes(colaborador.id) || false"
+                          (change)="alternarColaborador(colaborador.id, $event)"
+                        />
+                        <span>
+                          <strong>{{ colaborador.nome }}</strong>
+                          <small>{{ colaborador.cargo || 'Cargo não informado' }}</small>
+                        </span>
+                      </label>
+                    }
+                  </div>
+                }
+              </div>
+            }
           </div>
 
           <div class="form-actions">

@@ -53,6 +53,7 @@ export class Treinamentos implements OnDestroy, OnInit {
   cicloParaInvalidarId: number | null = null;
   motivoInvalidacao = '';
   parametroEditandoId: number | null = null;
+  colaboradoresAbertos = false;
   private atualizacaoHistorico?: Subscription;
 
   novoTreinamento: Treinamento = this.criarTreinamentoVazio();
@@ -112,6 +113,7 @@ export class Treinamentos implements OnDestroy, OnInit {
       return;
     }
     this.treinamentoEditando = null;
+    this.colaboradoresAbertos = false;
     this.novoTreinamento = this.criarTreinamentoVazio();
     this.selecionarAba('novo');
     if (this.colaboradores().length === 0) {
@@ -120,6 +122,7 @@ export class Treinamentos implements OnDestroy, OnInit {
   }
 
   fecharFormulario(): void {
+    this.colaboradoresAbertos = false;
     this.treinamentoEditando = null;
     this.novoTreinamento = this.criarTreinamentoVazio();
     this.selecionarAba('cadastrados');
@@ -189,6 +192,7 @@ export class Treinamentos implements OnDestroy, OnInit {
       return;
     }
     this.treinamentoEditando = treinamento;
+    this.colaboradoresAbertos = false;
     this.novoTreinamento = { ...treinamento, usuarioIds: [...(treinamento.usuarioIds ?? [])] };
     this.abaAtiva = 'novo';
     if (this.colaboradores().length === 0) {
@@ -208,6 +212,15 @@ export class Treinamentos implements OnDestroy, OnInit {
       selecionados.delete(usuarioId);
     }
     this.novoTreinamento.usuarioIds = [...selecionados];
+  }
+
+  alternarListaColaboradores(): void {
+    this.colaboradoresAbertos = !this.colaboradoresAbertos;
+  }
+
+  fecharListaColaboradores(botao: HTMLButtonElement): void {
+    this.colaboradoresAbertos = false;
+    botao.focus();
   }
 
   sugerirValidadeNorma(): void {
