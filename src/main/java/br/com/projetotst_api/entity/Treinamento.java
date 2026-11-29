@@ -22,7 +22,8 @@ public class Treinamento {
     @Column(length = 255)
     private String norma;
 
-    @Column(length = 255)
+    @Size(max = 765, message = "A descrição deve possuir no máximo 765 caracteres.")
+    @Column(length = 765)
     private String descricao;
 
     @Column(nullable = false)

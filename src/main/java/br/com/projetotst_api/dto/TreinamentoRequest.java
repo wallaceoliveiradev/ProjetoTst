@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +19,7 @@ private String nome;
 private String norma;
 
 @NotBlank(message = "Informe a descrição")
+@Size(max = 765, message = "A descrição deve possuir no máximo 765 caracteres.")
 private String descricao;
 
 @NotNull(message = "A carga horária é obrigatória.")
