@@ -2,11 +2,13 @@ package br.com.projetotst_api.service;
 
 import br.com.projetotst_api.dto.EntregaEpiRequest;
 import br.com.projetotst_api.dto.EntregaEpiResponse;
+import br.com.projetotst_api.dto.DevolucaoEpiRequest;
 import br.com.projetotst_api.entity.EntregaEpi;
 import br.com.projetotst_api.entity.EntregaEpiItem;
 import br.com.projetotst_api.entity.Epis;
 import br.com.projetotst_api.entity.Usuario;
 import br.com.projetotst_api.repository.EntregaEpiRepository;
+import br.com.projetotst_api.repository.EntregaEpiItemRepository;
 import br.com.projetotst_api.repository.EpisRepository;
 import br.com.projetotst_api.repository.UsuarioRepository;
 import org.springframework.http.HttpStatus;
@@ -21,13 +23,16 @@ import java.util.*;
 @Service
 public class EntregaEpiService {
     private final EntregaEpiRepository entregas;
+    private final EntregaEpiItemRepository itensEntrega;
     private final EpisRepository epis;
     private final UsuarioRepository usuarios;
     private final Clock clock;
 
-    public EntregaEpiService(EntregaEpiRepository entregas, EpisRepository epis,
+    public EntregaEpiService(EntregaEpiRepository entregas, EntregaEpiItemRepository itensEntrega,
+                             EpisRepository epis,
                              UsuarioRepository usuarios, Clock clock) {
         this.entregas = entregas;
+        this.itensEntrega = itensEntrega;
         this.epis = epis;
         this.usuarios = usuarios;
         this.clock = clock;
@@ -46,6 +51,32 @@ public class EntregaEpiService {
     }
 
     @Transactional
+    public void devolver(String email, DevolucaoEpiRequest request) {
+        Set<Long> itensProcessados = new HashSet<>();
+        for (DevolucaoEpiRequest.Item devolucao : request.itens()) {
+            if (!itensProcessados.add(devolucao.itemId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "O mesmo lote não pode aparecer mais de uma vez na devolução.");
+            }
+            EntregaEpiItem item = itensEntrega.findByIdForUpdate(devolucao.itemId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                            "Unidade de EPI não encontrada."));
+            if (!item.getEntrega().getUsuario().getEmail().equalsIgnoreCase(email)) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "Unidade de EPI não encontrada.");
+            }
+            int quantidadeDevolvida = item.getQuantidadeDevolvida() == null
+                    ? 0 : item.getQuantidadeDevolvida();
+            int emPosse = item.getQuantidade() - quantidadeDevolvida;
+            if (devolucao.quantidade() > emPosse) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "A quantidade informada excede as unidades deste lote que ainda estão em sua posse.");
+            }
+            item.setQuantidadeDevolvida(quantidadeDevolvida + devolucao.quantidade());
+        }
+    }
+
+    @Transactional
     public EntregaEpiResponse criar(EntregaEpiRequest request) {
         return salvar(null, request);
     }
@@ -59,6 +90,7 @@ public class EntregaEpiService {
     public void excluir(Long id) {
         EntregaEpi entrega = entregas.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Entrega não encontrada."));
+        validarSemDevolucoes(entrega);
         restaurarEstoque(entrega);
         entregas.delete(entrega);
     }
@@ -71,6 +103,7 @@ public class EntregaEpiService {
         } else {
             entrega = entregas.findByIdForUpdate(id)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Entrega não encontrada."));
+            validarSemDevolucoes(entrega);
             restaurarEstoque(entrega);
             entrega.getItens().clear();
             entrega.setUsuario(usuarioAtivo(request.funcionarioId()));
@@ -107,6 +140,14 @@ public class EntregaEpiService {
             }
         }
         return EntregaEpiResponse.from(entregas.save(entrega));
+    }
+
+    private void validarSemDevolucoes(EntregaEpi entrega) {
+        if (entrega.getItens().stream().anyMatch(item ->
+                item.getQuantidadeDevolvida() != null && item.getQuantidadeDevolvida() > 0)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Não é possível alterar ou excluir uma entrega que possui devoluções registradas.");
+        }
     }
 
     private void restaurarEstoque(EntregaEpi entrega) {

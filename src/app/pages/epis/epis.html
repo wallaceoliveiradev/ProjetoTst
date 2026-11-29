@@ -471,17 +471,31 @@
                 <td>
                   <span
                     class="status-badge"
-                    [class.status-valid]="entrega.status === 'Válido'"
-                    [class.status-warning]="entrega.status === 'Próximo do vencimento'"
-                    [class.status-danger]="entrega.status === 'Vencido'"
+                    [class.status-valid]="entrega.status === 'Válido' || entrega.status === 'Devolvido'"
+                    [class.status-warning]="entrega.status === 'Próximo do vencimento' || entrega.status === 'Parcialmente devolvido'"
+                    [class.status-danger]="entrega.status === 'Vencido' || entrega.status === 'Inválido'"
                   >
                     {{ entrega.status }}
                   </span>
                 </td>
                 <td class="acoes">
                   <button class="btn-ver" (click)="visualizarEntrega(entrega)">Visualizar</button>
-                  <button class="btn-editar" (click)="editarEntrega(entrega)">Editar</button>
-                  <button class="btn-excluir" (click)="excluirEntrega(entrega.id)">Excluir</button>
+                  <button
+                    class="btn-editar"
+                    (click)="editarEntrega(entrega)"
+                    [disabled]="possuiDevolucoes(entrega)"
+                    title="Entregas com devolução registrada não podem ser alteradas."
+                  >
+                    Editar
+                  </button>
+                  <button
+                    class="btn-excluir"
+                    (click)="excluirEntrega(entrega.id)"
+                    [disabled]="possuiDevolucoes(entrega)"
+                    title="Entregas com devolução registrada não podem ser excluídas."
+                  >
+                    Excluir
+                  </button>
                 </td>
               </tr>
             } @empty {
@@ -598,17 +612,17 @@
                 <td>{{ entrega.epi }}</td>
                 <td>{{ formatarData(entrega.dataEntrega) }}</td>
                 <td>{{ formatarData(entrega.dataValidade) }}</td>
-                <td>{{ textoDiasRestantes(entrega.dataValidade) }}</td>
+                <td>{{ textoDiasRestantesEntrega(entrega) }}</td>
                 <td>
                   <span
                     class="status-badge"
-                    [class.status-valid]="statusValidade(entrega.dataValidade) === 'Válido'"
+                    [class.status-valid]="statusEntrega(entrega) === 'Válido' || statusEntrega(entrega) === 'Devolvido'"
                     [class.status-warning]="
-                      statusValidade(entrega.dataValidade) === 'Próximo do vencimento'
+                      statusEntrega(entrega) === 'Próximo do vencimento' || statusEntrega(entrega) === 'Parcialmente devolvido'
                     "
-                    [class.status-danger]="statusValidade(entrega.dataValidade) === 'Vencido'"
+                    [class.status-danger]="statusEntrega(entrega) === 'Vencido' || statusEntrega(entrega) === 'Inválido'"
                   >
-                    {{ statusValidade(entrega.dataValidade) }}
+                    {{ statusEntrega(entrega) }}
                   </span>
                 </td>
                 <td>
@@ -907,6 +921,18 @@
         </div>
         <div>
           <strong>Lotes retirados:</strong> {{ descricaoAlocacoes(entregaVisualizada.remessas) }}
+        </div>
+        <div class="modal-grid-wide">
+          <strong>Unidades e devoluções:</strong>
+          <ul>
+            @for (remessa of entregaVisualizada.remessas; track remessa.itemId ?? remessa.remessaId) {
+              <li>
+                {{ remessa.nome || entregaVisualizada.epi }} — {{ remessa.quantidade }} recebida(s),
+                {{ remessa.quantidadeDevolvida ?? 0 }} devolvida(s), validade
+                {{ formatarData(remessa.dataValidade) }}
+              </li>
+            }
+          </ul>
         </div>
         <div><strong>CA:</strong> {{ entregaVisualizada.ca || '—' }}</div>
         <div><strong>Status:</strong> {{ entregaVisualizada.status }}</div>

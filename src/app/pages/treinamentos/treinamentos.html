@@ -459,8 +459,16 @@
                   name="usuarioId"
                   required
                 >
-                  <option [ngValue]="0" disabled>Selecione o colaborador</option>
-                  @for (colaborador of colaboradoresAtivos; track colaborador.id) {
+                  <option [ngValue]="0" disabled>
+                    @if (conclusao.treinamentoId <= 0) {
+                      Selecione primeiro o treinamento
+                    } @else if (colaboradoresRelacionadosAoTreinamento.length === 0) {
+                      Nenhum colaborador ativo relacionado
+                    } @else {
+                      Selecione o colaborador
+                    }
+                  </option>
+                  @for (colaborador of colaboradoresRelacionadosAoTreinamento; track colaborador.id) {
                     <option [ngValue]="colaborador.id">
                       {{ colaborador.nome }} — {{ colaborador.cargo || 'Cargo não informado' }}
                     </option>

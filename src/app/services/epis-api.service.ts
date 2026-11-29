@@ -22,7 +22,15 @@ export interface EntregaEpiApi {
   quantidade: number;
   dataValidade: string;
   ca: string;
-  remessas: Array<{ remessaId: number; quantidade: number; dataValidade: string }>;
+  remessas: Array<{
+    itemId?: number;
+    remessaId: number;
+    nome?: string;
+    quantidade: number;
+    quantidadeDevolvida?: number;
+    dataValidade: string;
+    ca?: string;
+  }>;
   itens: Array<{ nome: string; quantidade: number }>;
 }
 
@@ -83,6 +91,10 @@ export class EpisApiService {
 
   listarMinhasEntregas(): Observable<EntregaEpiApi[]> {
     return this.http.get<EntregaEpiApi[]>(`${this.url}/entregas/minhas`);
+  }
+
+  devolverMinhasUnidades(itens: Array<{ itemId: number; quantidade: number }>): Observable<void> {
+    return this.http.post<void>(`${this.url}/entregas/minhas/devolver`, { itens });
   }
 
   salvarEntrega(request: EntregaEpiRequestApi, id?: number): Observable<EntregaEpiApi> {

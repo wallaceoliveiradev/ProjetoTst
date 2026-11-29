@@ -57,6 +57,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/usuarios/me", "/api/usuarios/me/**").authenticated()
                         .requestMatchers(org.springframework.http.HttpMethod.GET,
                                 "/api/epis/catalogo", "/api/epis/entregas/minhas").authenticated()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST,
+                                "/api/epis/entregas/minhas/devolver").hasRole("COLABORADOR")
                         .requestMatchers("/api/dashboard", "/api/dashboard/**",
                                 "/api/relatorios", "/api/relatorios/**").hasRole("ADMIN")
                         .requestMatchers("/api/notificacoes/admin/**").hasRole("ADMIN")

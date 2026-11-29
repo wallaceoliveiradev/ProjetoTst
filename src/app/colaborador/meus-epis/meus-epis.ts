@@ -3,6 +3,25 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EpisApiService, EntregaEpiApi, EpiCatalogoApi } from '../../services/epis-api.service';
 
+interface UnidadeEpiColaborador {
+  chave: string;
+  itemId: number | null;
+  nome: string;
+  quantidade: number;
+  quantidadeDevolvida: number;
+  dataEntrega: string;
+  dataValidade: string;
+  ca: string;
+}
+
+interface MeuEpiCard {
+  nome: string;
+  quantidade: number;
+  validade: string;
+  invalido: boolean;
+  unidades: UnidadeEpiColaborador[];
+}
+
 @Component({
   selector: 'app-meus-epis',
   standalone: true,
@@ -21,6 +40,9 @@ export class MeusEpis implements OnInit {
   carregandoEntregas = false;
   erro = '';
   mensagem = '';
+  epiSelecionado: MeuEpiCard | null = null;
+  quantidadesParaDevolver: Record<string, number> = {};
+  devolvendo = false;
   form = { nome: '', quantidade: 1, motivo: '' };
 
   ngOnInit(): void {
@@ -62,23 +84,61 @@ export class MeusEpis implements OnInit {
     });
   }
 
-  get meusEpis(): Array<{ nome: string; quantidade: number; validade: string }> {
-    const porNome = new Map<string, { nome: string; quantidade: number; validade: string }>();
+  get meusEpis(): MeuEpiCard[] {
+    const porNome = new Map<string, MeuEpiCard>();
     for (const entrega of this.historico) {
-      for (const item of this.itens(entrega)) {
-        const atual = porNome.get(item.nome) ?? {
-          nome: item.nome,
+      for (const unidade of this.alocacoes(entrega)) {
+        const atual = porNome.get(unidade.nome) ?? {
+          nome: unidade.nome,
           quantidade: 0,
-          validade: entrega.dataValidade ?? '',
+          validade: '',
+          invalido: false,
+          unidades: [],
         };
-        atual.quantidade += item.quantidade;
-        if (entrega.dataValidade && (!atual.validade || entrega.dataValidade < atual.validade)) {
-          atual.validade = entrega.dataValidade;
+        atual.unidades.push(unidade);
+        const emPosse = this.quantidadeEmPosse(unidade);
+        atual.quantidade += emPosse;
+        if (emPosse > 0) {
+          if (!atual.validade || (unidade.dataValidade && unidade.dataValidade < atual.validade)) {
+            atual.validade = unidade.dataValidade;
+          }
+          if (this.statusUnidade(unidade) === 'Inválido') {
+            atual.invalido = true;
+          }
         }
-        porNome.set(item.nome, atual);
+        porNome.set(unidade.nome, atual);
       }
     }
-    return [...porNome.values()];
+    return [...porNome.values()].filter((epi) => epi.quantidade > 0);
+  }
+
+  alocacoes(entrega: EntregaEpiApi): UnidadeEpiColaborador[] {
+    const itens = this.itens(entrega);
+    if (entrega.remessas?.length) {
+      return entrega.remessas.map((remessa, indice) => ({
+        chave: `${entrega.id}-${remessa.itemId ?? remessa.remessaId}-${indice}`,
+        itemId: remessa.itemId ?? null,
+        nome: remessa.nome?.trim() || itens[indice]?.nome || entrega.epi,
+        quantidade: remessa.quantidade,
+        quantidadeDevolvida: Math.min(
+          remessa.quantidade,
+          Math.max(0, remessa.quantidadeDevolvida ?? 0),
+        ),
+        dataEntrega: entrega.dataEntrega,
+        dataValidade: remessa.dataValidade || entrega.dataValidade || '',
+        ca: remessa.ca || entrega.ca || '',
+      }));
+    }
+    return itens.map((item, indice) => ({
+      chave: `${entrega.id}-legado-${indice}`,
+      itemId: null,
+      nome: item.nome,
+      quantidade: item.quantidade,
+      quantidadeDevolvida: 0,
+      dataEntrega: entrega.dataEntrega,
+      dataValidade: entrega.dataValidade ?? '',
+      ca: entrega.ca ?? '',
+    }));
   }
 
   itens(entrega: EntregaEpiApi): Array<{ nome: string; quantidade: number }> {
@@ -89,10 +149,109 @@ export class MeusEpis implements OnInit {
         : [];
   }
 
+  quantidadeEmPosse(unidade: UnidadeEpiColaborador): number {
+    return Math.max(0, unidade.quantidade - unidade.quantidadeDevolvida);
+  }
+
+  statusUnidade(unidade: UnidadeEpiColaborador): string {
+    const emPosse = this.quantidadeEmPosse(unidade);
+    if (emPosse === 0 && unidade.quantidade > 0) return 'Devolvido';
+    if (this.diasRestantes(unidade.dataValidade) < 0) return 'Inválido';
+    if (unidade.quantidadeDevolvida > 0) return 'Parcialmente devolvido';
+    const dias = this.diasRestantes(unidade.dataValidade);
+    return dias <= 30 ? 'Próximo do vencimento' : 'Válido';
+  }
+
+  descricaoStatusUnidade(unidade: UnidadeEpiColaborador): string {
+    if (unidade.quantidadeDevolvida > 0 && this.quantidadeEmPosse(unidade) > 0) {
+      return `Devolvido: ${unidade.quantidadeDevolvida} de ${unidade.quantidade} · Em posse: ${this.quantidadeEmPosse(unidade)}`;
+    }
+    return this.statusUnidade(unidade);
+  }
+
+  abrirDetalhesEpi(epi: MeuEpiCard): void {
+    this.epiSelecionado = epi;
+    this.quantidadesParaDevolver = {};
+    this.erro = '';
+    this.mensagem = '';
+  }
+
+  fecharDetalhesEpi(): void {
+    if (this.devolvendo) return;
+    this.epiSelecionado = null;
+    this.quantidadesParaDevolver = {};
+  }
+
+  atualizarQuantidadeDevolucao(chave: string, valor: number | string): void {
+    const quantidade = Number(valor);
+    const limite = this.epiSelecionado?.unidades.find((unidade) => unidade.chave === chave);
+    const maximo = limite ? this.quantidadeEmPosse(limite) : Number.POSITIVE_INFINITY;
+    this.quantidadesParaDevolver[chave] = Number.isInteger(quantidade) && quantidade > 0
+      ? Math.min(quantidade, maximo)
+      : 0;
+  }
+
+  get podeRegistrarDevolucao(): boolean {
+    return Object.values(this.quantidadesParaDevolver).some((quantidade) => quantidade > 0);
+  }
+
+  devolverEpi(): void {
+    if (!this.epiSelecionado || this.devolvendo) return;
+    const itens = this.epiSelecionado.unidades
+      .filter((unidade) => unidade.itemId !== null && (this.quantidadesParaDevolver[unidade.chave] ?? 0) > 0)
+      .map((unidade) => ({
+        itemId: unidade.itemId as number,
+        quantidade: this.quantidadesParaDevolver[unidade.chave],
+      }));
+    if (itens.length === 0) return;
+
+    this.devolvendo = true;
+    this.erro = '';
+    this.api.devolverMinhasUnidades(itens).subscribe({
+      next: () => {
+        this.devolvendo = false;
+        this.epiSelecionado = null;
+        this.quantidadesParaDevolver = {};
+        this.mensagem = 'Devolução registrada com sucesso.';
+        this.carregarMinhasEntregas();
+      },
+      error: (erro: unknown) => {
+        console.error('Não foi possível registrar a devolução do EPI.', erro);
+        this.devolvendo = false;
+        this.erro = 'Não foi possível registrar a devolução. Atualize a página e tente novamente.';
+        this.changeDetector.markForCheck();
+      },
+    });
+  }
+
+  solicitarReposicao(epi: MeuEpiCard): void {
+    const quantidadeInvalida = epi.unidades
+      .filter((unidade) => this.statusUnidade(unidade) === 'Inválido')
+      .reduce((total, unidade) => total + this.quantidadeEmPosse(unidade), 0);
+    this.form = {
+      nome: epi.nome,
+      quantidade: Math.max(1, quantidadeInvalida),
+      motivo: 'Substituição de EPI com validade vencida.',
+    };
+    this.epiSelecionado = null;
+    this.aba = 'solicitar';
+    this.erro = '';
+    this.mensagem = '';
+  }
+
   data(valor: string | null | undefined): string {
     if (!valor) return '—';
     const partes = valor.slice(0, 10).split('-');
     return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : valor;
+  }
+
+  private diasRestantes(dataValidade: string): number {
+    if (!dataValidade) return Number.POSITIVE_INFINITY;
+    const data = new Date(`${dataValidade.slice(0, 10)}T00:00:00`);
+    if (Number.isNaN(data.getTime())) return Number.POSITIVE_INFINITY;
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+    return Math.ceil((data.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
   }
 
   solicitar(): void {

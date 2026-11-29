@@ -2,6 +2,7 @@ package br.com.projetotst_api.controller;
 
 import br.com.projetotst_api.dto.EntregaEpiRequest;
 import br.com.projetotst_api.dto.EntregaEpiResponse;
+import br.com.projetotst_api.dto.DevolucaoEpiRequest;
 import br.com.projetotst_api.service.EntregaEpiService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,12 @@ public class EntregaEpiController {
     @GetMapping("/minhas")
     public List<EntregaEpiResponse> listarMinhas(Authentication authentication) {
         return service.listarDoUsuario(authentication.getName());
+    }
+
+    @PostMapping("/minhas/devolver")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void devolverMinhas(Authentication authentication, @Valid @RequestBody DevolucaoEpiRequest request) {
+        service.devolver(authentication.getName(), request);
     }
 
     @PostMapping

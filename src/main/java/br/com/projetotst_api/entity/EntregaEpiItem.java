@@ -21,6 +21,9 @@ public class EntregaEpiItem {
     @Column(nullable = false)
     private Integer quantidade;
 
+    @Column(name = "quantidade_devolvida", nullable = false, columnDefinition = "integer default 0")
+    private Integer quantidadeDevolvida = 0;
+
     protected EntregaEpiItem() {
     }
 
@@ -33,5 +36,9 @@ public class EntregaEpiItem {
     public EntregaEpi getEntrega() { return entrega; }
     public Epis getEpi() { return epi; }
     public Integer getQuantidade() { return quantidade; }
+    public Integer getQuantidadeDevolvida() { return quantidadeDevolvida; }
     public void setEntrega(EntregaEpi entrega) { this.entrega = entrega; }
+    public void setQuantidadeDevolvida(Integer quantidadeDevolvida) {
+        this.quantidadeDevolvida = quantidadeDevolvida;
+    }
 }

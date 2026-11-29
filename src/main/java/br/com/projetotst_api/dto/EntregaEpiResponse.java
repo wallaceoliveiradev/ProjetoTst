@@ -21,15 +21,17 @@ public record EntregaEpiResponse(
         List<Alocacao> remessas,
         List<Item> itens) {
 
-    public record Alocacao(Long remessaId, Integer quantidade, LocalDate dataValidade) {
+    public record Alocacao(Long itemId, Long remessaId, String nome, Integer quantidade,
+                           Integer quantidadeDevolvida, LocalDate dataValidade, String ca) {
     }
     public record Item(String nome, Integer quantidade) {
     }
 
     public static EntregaEpiResponse from(EntregaEpi entrega) {
         List<Alocacao> remessas = entrega.getItens().stream()
-                .map(item -> new Alocacao(item.getEpi().getId(), item.getQuantidade(),
-                        item.getEpi().getValidade()))
+                .map(item -> new Alocacao(item.getId(), item.getEpi().getId(), item.getEpi().getNome(),
+                        item.getQuantidade(), item.getQuantidadeDevolvida(), item.getEpi().getValidade(),
+                        item.getEpi().getCa()))
                 .toList();
         List<String> nomes = entrega.getItens().stream()
                 .map(item -> item.getEpi().getNome()).distinct().toList();

@@ -74,6 +74,18 @@ export class Treinamentos implements OnDestroy, OnInit {
     return this.colaboradores().filter((usuario) => usuario.status === 'ATIVO');
   }
 
+  get colaboradoresRelacionadosAoTreinamento(): UsuarioApi[] {
+    const treinamento = this.treinamentos().find(
+      (item) => item.id === Number(this.conclusao.treinamentoId),
+    );
+    if (!treinamento) {
+      return [];
+    }
+
+    const usuariosRelacionados = new Set(treinamento.usuarioIds ?? []);
+    return this.colaboradoresAtivos.filter((usuario) => usuariosRelacionados.has(usuario.id));
+  }
+
   get registrosEmReciclagem(): HistoricoTreinamento[] {
     return this.historico().filter(
       (registro) =>
@@ -365,6 +377,17 @@ export class Treinamentos implements OnDestroy, OnInit {
     if (treinamento) {
       this.conclusao.cargaHoraria = treinamento.cargaHoraria;
       this.conclusao.conteudoProgramatico = treinamento.descricao;
+      const colaboradorAtivo = this.colaboradoresAtivos.some(
+        (colaborador) => colaborador.id === Number(this.conclusao.usuarioId),
+      );
+      if (
+        !colaboradorAtivo ||
+        !(treinamento.usuarioIds ?? []).includes(Number(this.conclusao.usuarioId))
+      ) {
+        this.conclusao.usuarioId = 0;
+      }
+    } else {
+      this.conclusao.usuarioId = 0;
     }
   }
 
@@ -378,6 +401,16 @@ export class Treinamentos implements OnDestroy, OnInit {
 
   registrarConclusao(formulario: NgForm): void {
     if (!this.authService.isAdmin() || this.salvando) {
+      return;
+    }
+    if (
+      this.conclusao.treinamentoId > 0 &&
+      !this.colaboradoresRelacionadosAoTreinamento.some(
+        (colaborador) => colaborador.id === Number(this.conclusao.usuarioId),
+      )
+    ) {
+      formulario.control.markAllAsTouched();
+      this.mensagemErro = 'Selecione um colaborador ativo relacionado ao treinamento.';
       return;
     }
     if (

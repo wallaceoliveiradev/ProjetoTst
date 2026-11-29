@@ -25,7 +25,13 @@ interface EntregaEpi {
   dataValidade: string;
   ca: string;
   observacoes: string;
-  status: 'Válido' | 'Próximo do vencimento' | 'Vencido';
+  status:
+    | 'Válido'
+    | 'Próximo do vencimento'
+    | 'Vencido'
+    | 'Inválido'
+    | 'Devolvido'
+    | 'Parcialmente devolvido';
   remessas: AlocacaoRemessa[];
   funcionarioId?: number | null;
   itens?: ItemEntregaForm[];
@@ -40,6 +46,10 @@ interface AlocacaoRemessa {
   remessaId: number;
   quantidade: number;
   dataValidade: string;
+  itemId?: number;
+  nome?: string;
+  quantidadeDevolvida?: number;
+  ca?: string;
 }
 
 type AcaoHistorico = 'Entrega registrada' | 'Entrega alterada' | 'Entrega excluída';
@@ -199,7 +209,9 @@ export class Epis implements OnInit {
     });
     this.usuarioApi.listar().subscribe({
       next: (usuarios) => {
-        this.funcionarios = usuarios.filter((usuario) => usuario.status === 'ATIVO');
+        this.funcionarios = usuarios.filter(
+          (usuario) => usuario.status === 'ATIVO' && usuario.perfil === 'colaborador',
+        );
         this.changeDetector.markForCheck();
       },
       error: (error: unknown) => {
@@ -225,11 +237,15 @@ export class Epis implements OnInit {
           dataValidade: entrega.dataValidade,
           ca: entrega.ca,
           observacoes: entrega.observacoes ?? '',
-          status: this.calcularStatus(entrega.dataValidade),
+          status: this.statusEntregaDados(entrega.dataValidade, entrega.remessas),
           remessas: entrega.remessas.map((remessa) => ({
             remessaId: remessa.remessaId,
             quantidade: remessa.quantidade,
             dataValidade: remessa.dataValidade,
+            itemId: remessa.itemId,
+            nome: remessa.nome,
+            quantidadeDevolvida: remessa.quantidadeDevolvida ?? 0,
+            ca: remessa.ca,
           })),
           itens: entrega.itens.map((item) => ({ ...item })),
         }));
@@ -342,19 +358,18 @@ export class Epis implements OnInit {
   }
 
   get totalEpisValidos(): number {
-    return this.entregas.filter((entrega) => this.calcularStatus(entrega.dataValidade) === 'Válido')
-      .length;
+    return this.entregas.filter((entrega) => this.statusEntrega(entrega) === 'Válido').length;
   }
 
   get totalEpisProximosVencimento(): number {
     return this.entregas.filter(
-      (entrega) => this.calcularStatus(entrega.dataValidade) === 'Próximo do vencimento',
+      (entrega) => this.statusEntrega(entrega) === 'Próximo do vencimento',
     ).length;
   }
 
   get totalEpisVencidos(): number {
     return this.entregas.filter(
-      (entrega) => this.calcularStatus(entrega.dataValidade) === 'Vencido',
+      (entrega) => this.statusEntrega(entrega) === 'Inválido',
     ).length;
   }
 
@@ -1050,10 +1065,6 @@ export class Epis implements OnInit {
     ) {
       return null;
     }
-    const status =
-      typeof item['dataValidade'] === 'string'
-        ? this.calcularStatus(item['dataValidade'])
-        : 'Válido';
     const remessas = Array.isArray(item['remessas'])
       ? item['remessas']
           .map((alocacao) => this.normalizarAlocacaoSalva(alocacao))
@@ -1065,6 +1076,7 @@ export class Epis implements OnInit {
     ) {
       return null;
     }
+    const status = this.statusEntregaDados(item['dataValidade'], remessas);
     return {
       id: item['id'],
       funcionario: item['funcionario'],
@@ -1124,6 +1136,11 @@ export class Epis implements OnInit {
       remessaId: item['remessaId'],
       quantidade: item['quantidade'],
       dataValidade: typeof item['dataValidade'] === 'string' ? item['dataValidade'] : '',
+      ...(typeof item['itemId'] === 'number' ? { itemId: item['itemId'] } : {}),
+      ...(typeof item['nome'] === 'string' ? { nome: item['nome'] } : {}),
+      quantidadeDevolvida:
+        typeof item['quantidadeDevolvida'] === 'number' ? item['quantidadeDevolvida'] : 0,
+      ...(typeof item['ca'] === 'string' ? { ca: item['ca'] } : {}),
     };
   }
 
@@ -1152,12 +1169,56 @@ export class Epis implements OnInit {
     return 'Válido';
   }
 
+  statusEntrega(entrega: EntregaEpi): EntregaEpi['status'] {
+    return this.statusEntregaDados(entrega.dataValidade, entrega.remessas);
+  }
+
+  possuiDevolucoes(entrega: EntregaEpi): boolean {
+    return entrega.remessas.some((remessa) => (remessa.quantidadeDevolvida ?? 0) > 0);
+  }
+
+  private statusEntregaDados(
+    dataValidade: string,
+    remessas: readonly AlocacaoRemessa[],
+  ): EntregaEpi['status'] {
+    const total = remessas.reduce((soma, remessa) => soma + remessa.quantidade, 0);
+    const devolvido = remessas.reduce(
+      (soma, remessa) => soma + Math.min(remessa.quantidade, remessa.quantidadeDevolvida ?? 0),
+      0,
+    );
+    if (total > 0 && devolvido >= total) {
+      return 'Devolvido';
+    }
+    const possuiVencido = remessas.length > 0
+      ? remessas.some(
+          (remessa) =>
+            remessa.quantidade > (remessa.quantidadeDevolvida ?? 0) &&
+            this.statusValidade(remessa.dataValidade) === 'Vencido',
+        )
+      : this.statusValidade(dataValidade) === 'Vencido';
+    if (possuiVencido) {
+      return 'Inválido';
+    }
+    if (devolvido > 0) {
+      return 'Parcialmente devolvido';
+    }
+    return this.statusValidade(dataValidade);
+  }
+
   textoDiasRestantes(dataValidade: string): string {
     const dias = this.diasRestantes(dataValidade);
     if (dias === null) {
       return '—';
     }
     return dias < 0 ? 'Vencido' : `${dias} dias`;
+  }
+
+  textoDiasRestantesEntrega(entrega: EntregaEpi): string {
+    const status = this.statusEntrega(entrega);
+    if (status === 'Devolvido' || status === 'Inválido' || status === 'Parcialmente devolvido') {
+      return status;
+    }
+    return this.textoDiasRestantes(entrega.dataValidade);
   }
 
   abrirEntregaNaValidade(entrega: EntregaEpi) {
@@ -1374,11 +1435,15 @@ export class Epis implements OnInit {
           dataValidade: resposta.dataValidade,
           ca: resposta.ca,
           observacoes: resposta.observacoes ?? '',
-          status: this.calcularStatus(resposta.dataValidade),
+          status: this.statusEntregaDados(resposta.dataValidade, resposta.remessas),
           remessas: resposta.remessas.map((remessa) => ({
             remessaId: remessa.remessaId,
             quantidade: remessa.quantidade,
             dataValidade: remessa.dataValidade,
+            itemId: remessa.itemId,
+            nome: remessa.nome,
+            quantidadeDevolvida: remessa.quantidadeDevolvida ?? 0,
+            ca: remessa.ca,
           })),
           itens: resposta.itens.map((item) => ({ ...item })),
         };

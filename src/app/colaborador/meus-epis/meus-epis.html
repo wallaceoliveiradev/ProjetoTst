@@ -48,14 +48,18 @@
       } @else {
         <div class="cards">
           @for (epi of meusEpis; track epi.nome) {
-            <article>
+            <button type="button" class="epi-card" (click)="abrirDetalhesEpi(epi)">
               <i class="bi bi-shield-check" aria-hidden="true"></i>
               <h2>{{ epi.nome }}</h2>
               <p>
-                Quantidade atual: <strong>{{ epi.quantidade }}</strong>
+                Quantidade em posse: <strong>{{ epi.quantidade }}</strong>
               </p>
               <p>Validade mais próxima: {{ data(epi.validade) }}</p>
-            </article>
+              @if (epi.invalido) {
+                <p class="invalid-message">Inválido — Solicitar outro EPI</p>
+              }
+              <span class="card-hint">Clique para ver as unidades e devolver</span>
+            </button>
           } @empty {
             <p class="empty-state" role="status">Nenhum EPI recebido até o momento.</p>
           }
@@ -78,22 +82,33 @@
               <th>Data de entrega</th>
               <th>Validade</th>
               <th>Observações</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
             @for (e of historico; track e.id) {
-              @for (item of itens(e); track $index) {
+              @for (unidade of alocacoes(e); track unidade.chave) {
                 <tr>
-                  <td>{{ item.nome }}</td>
-                  <td>{{ item.quantidade }}</td>
-                  <td>{{ data(e.dataEntrega) }}</td>
-                  <td>{{ data(e.dataValidade) }}</td>
+                  <td>{{ unidade.nome }}</td>
+                  <td>{{ unidade.quantidade }}</td>
+                  <td>{{ data(unidade.dataEntrega) }}</td>
+                  <td>{{ data(unidade.dataValidade) }}</td>
                   <td>{{ e.observacoes || '—' }}</td>
+                  <td>
+                    <span
+                      class="status-badge"
+                      [class.status-invalid]="statusUnidade(unidade) === 'Inválido'"
+                      [class.status-returned]="statusUnidade(unidade) === 'Devolvido'"
+                      [class.status-partial]="statusUnidade(unidade) === 'Parcialmente devolvido'"
+                    >
+                      {{ descricaoStatusUnidade(unidade) }}
+                    </span>
+                  </td>
                 </tr>
               }
             } @empty {
               <tr>
-                <td colspan="5">Nenhuma entrega registrada.</td>
+                <td colspan="6">Nenhuma entrega registrada.</td>
               </tr>
             }
           </tbody>
@@ -143,3 +158,82 @@
     </section>
   }
 </section>
+
+@if (epiSelecionado; as epi) {
+  <div class="modal-backdrop">
+    <section class="epi-modal" role="dialog" aria-modal="true" [attr.aria-label]="'Detalhes de ' + epi.nome">
+      <header class="modal-header">
+        <div>
+          <span>DETALHES DO EPI</span>
+          <h2>{{ epi.nome }}</h2>
+          <p>{{ epi.quantidade }} unidade(s) atualmente em sua posse</p>
+        </div>
+        <button type="button" class="close-modal" aria-label="Fechar" (click)="fecharDetalhesEpi()">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      @if (epi.invalido) {
+        <div class="invalid-notice">
+          Há unidade(s) com validade vencida. Inválido — solicite outro EPI.
+          <button type="button" class="request-replacement" (click)="solicitarReposicao(epi)">
+            Solicitar outro EPI
+          </button>
+        </div>
+      }
+
+      <div class="unit-list">
+        @for (unidade of epi.unidades; track unidade.chave) {
+          <article class="unit-card">
+            <div class="unit-heading">
+              <h3>{{ unidade.nome }}</h3>
+              <span
+                class="status-badge"
+                [class.status-invalid]="statusUnidade(unidade) === 'Inválido'"
+                [class.status-returned]="statusUnidade(unidade) === 'Devolvido'"
+                [class.status-partial]="statusUnidade(unidade) === 'Parcialmente devolvido'"
+              >
+                {{ statusUnidade(unidade) }}
+              </span>
+            </div>
+            <p>Recebidas: <strong>{{ unidade.quantidade }}</strong></p>
+            <p>Em posse: <strong>{{ quantidadeEmPosse(unidade) }}</strong> · Devolvidas: {{ unidade.quantidadeDevolvida }}</p>
+            <p>Entrega: {{ data(unidade.dataEntrega) }} · Validade: {{ data(unidade.dataValidade) }}</p>
+            <p>CA: {{ unidade.ca || '—' }}</p>
+
+            @if (unidade.itemId !== null && quantidadeEmPosse(unidade) > 0) {
+              <label [for]="'quantidade-devolucao-' + unidade.chave">Unidades desta entrega para devolver</label>
+              <input
+                [id]="'quantidade-devolucao-' + unidade.chave"
+                [name]="'quantidade-devolucao-' + unidade.chave"
+                type="number"
+                min="0"
+                [max]="quantidadeEmPosse(unidade)"
+                step="1"
+                [ngModel]="quantidadesParaDevolver[unidade.chave] ?? 0"
+                (ngModelChange)="atualizarQuantidadeDevolucao(unidade.chave, $event)"
+              />
+            }
+          </article>
+        }
+      </div>
+
+      @if (erro) {
+        <p class="error" role="alert">{{ erro }}</p>
+      }
+      <footer class="modal-actions">
+        <button type="button" class="cancel-button" (click)="fecharDetalhesEpi()" [disabled]="devolvendo">
+          Fechar
+        </button>
+        <button
+          type="button"
+          class="return-button"
+          (click)="devolverEpi()"
+          [disabled]="!podeRegistrarDevolucao || devolvendo"
+        >
+          {{ devolvendo ? 'Registrando...' : 'Registrar devolução' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}
