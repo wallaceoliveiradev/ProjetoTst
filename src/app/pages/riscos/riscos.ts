@@ -323,7 +323,7 @@ export class Riscos implements OnInit {
 
   private mensagemDaApi(erro: HttpErrorResponse, contexto: string): string {
     if (erro.status === 0) {
-      return `${contexto}: API indisponível em http://localhost:8080.`;
+      return `${contexto}: API indisponível em https://crisantemos.onrender.com`;
     }
     if (erro.status === 401) {
       return `${contexto}: sessão expirada. Entre novamente.`;

@@ -60,7 +60,7 @@ export class Login {
       return {
         titulo: 'API indisponível',
         texto:
-          'Não foi possível conectar a http://localhost:8080. Confirme que o backend está iniciado e que a origem do frontend está liberada no CORS.',
+          'Não foi possível conectar a https://crisantemos.onrender.com Confirme que o backend está iniciado e que a origem do frontend está liberada no CORS.',
       };
     }
 

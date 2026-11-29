@@ -44,7 +44,7 @@ export interface InspecaoApi extends InspecaoRequestApi {
 @Injectable({ providedIn: 'root' })
 export class InspecaoApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://crisantemos.onreder.com/api/inspecoes';
+  private readonly url = 'https://crisantemos.onrender.com/api/inspecoes';
 
   listar(): Observable<InspecaoApi[]> {
     return this.http.get<InspecaoApi[]>(this.url);

@@ -55,7 +55,7 @@ export interface SolicitacaoEpiApi {
 @Injectable({ providedIn: 'root' })
 export class EpisApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://crisantemos.onreder.com/api/epis';
+  private readonly url = 'https://crisantemos.onrender.com/api/epis';
 
   listar(): Observable<EpisApiItem[]> {
     return this.http.get<EpisApiItem[]>(this.url);
@@ -101,16 +101,16 @@ export class EpisApiService {
     quantidade: number;
     motivo: string;
   }): Observable<SolicitacaoEpiApi> {
-    return this.http.post<SolicitacaoEpiApi>('http://crisantemos.onreder.com/api/solicitacoes-epis', request);
+    return this.http.post<SolicitacaoEpiApi>('https://crisantemos.onrender.com/api/solicitacoes-epis', request);
   }
 
   listarSolicitacoesEpiAdmin(): Observable<SolicitacaoEpiApi[]> {
-    return this.http.get<SolicitacaoEpiApi[]>('http://crisantemos.onreder.com/api/solicitacoes-epis/admin');
+    return this.http.get<SolicitacaoEpiApi[]>('https://crisantemos.onrender.com/api/solicitacoes-epis/admin');
   }
 
   marcarSolicitacaoEpiVisualizada(id: number): Observable<SolicitacaoEpiApi> {
     return this.http.patch<SolicitacaoEpiApi>(
-      `http://crisantemos.onreder.com/api/solicitacoes-epis/admin/${id}/visualizada`,
+      `https://crisantemos.onrender.com/api/solicitacoes-epis/admin/${id}/visualizada`,
       {},
     );
   }

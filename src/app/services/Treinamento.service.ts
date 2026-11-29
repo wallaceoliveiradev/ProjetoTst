@@ -38,7 +38,7 @@ const statusDaApi: Record<StatusTreinamentoApi, StatusTreinamento> = {
 @Injectable({ providedIn: 'root' })
 export class TreinamentoService {
   private http = inject(HttpClient);
-  private url = 'http://crisantemos.onreder.com/api/treinamentos';
+  private url = 'https://crisantemos.onrender.com/api/treinamentos';
 
   listar() {
     return this.http.get<TreinamentoApiResponse[]>(this.url).pipe(

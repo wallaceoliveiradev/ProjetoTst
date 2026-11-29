@@ -20,7 +20,7 @@ const resposta: DashboardResponse = {
   riscosAltosAtivos: 0,
   percentualRiscosAltosAtivos: 0,
 };
-const endpoint = 'http://crisantemos.onreder.com/api/dashboard?diasAlertaEpi=30';
+const endpoint = 'https://crisantemos.onrender.com/api/dashboard?diasAlertaEpi=30';
 
 describe('Dashboard integrado', () => {
   let fixture: ComponentFixture<Dashboard>;

@@ -10,11 +10,11 @@ class ApiConfig {
 
   static String get baseUrl {
     if (_configuredBaseUrl.isNotEmpty) return _configuredBaseUrl;
-    if (kIsWeb) return 'http://crisantemos.onreder.com/api';
+    if (kIsWeb) return 'https://localhost:8080/api';
 
     return switch (defaultTargetPlatform) {
-      TargetPlatform.android => 'http://10.0.2.2:8080/api',
-      _ => 'http://crisantemos.onreder.com/api',
+      TargetPlatform.android => 'https://10.0.2.2:8080/api',
+      _ => 'https://localhost:8080/api',
     };
   }
 }

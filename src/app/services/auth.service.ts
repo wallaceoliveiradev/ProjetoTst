@@ -21,7 +21,7 @@ export interface LoginApiResponse {
 export class AuthService {
   private readonly nomeAtualizado = signal<string | null>(null);
   private readonly perfilAtual = signal<Perfil | null>(this.lerPerfilSalvo());
-  private readonly apiUrl = 'http://crisantemos.onreder.com/api/auth/login';
+  private readonly apiUrl = 'https://crisantemos.onrender.com/api/auth/login';
 
   constructor(private http: HttpClient) {}
 

@@ -49,7 +49,7 @@ export interface RelatorioDadosResponse {
 @Injectable({ providedIn: 'root' })
 export class RelatoriosApiService {
   private readonly http = inject(HttpClient);
-  private readonly url = 'http://crisantemos.onreder.com/api/relatorios';
+  private readonly url = 'https://crisantemos.onrender.com/api/relatorios';
 
   obterResumo(inicio: string, fim: string): Observable<RelatorioResumoResponse> {
     const params = new HttpParams().set('inicio', inicio).set('fim', fim);

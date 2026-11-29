@@ -28,7 +28,7 @@ describe('Epis', () => {
     fixture = TestBed.createComponent(Epis);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    http.expectOne('http://crisantemos.onreder.com/api/epis').flush([
+    http.expectOne('https://crisantemos.onrender.com/api/epis').flush([
       {
         id: 11,
         nome: 'Capacete',
@@ -48,7 +48,7 @@ describe('Epis', () => {
         ca: 'CA 2',
       },
     ]);
-    http.expectOne('http://crisantemos.onreder.com/api/usuarios').flush([
+    http.expectOne('https://crisantemos.onrender.com/api/usuarios').flush([
       {
         id: 1,
         nome: 'Funcionário ativo',
@@ -66,7 +66,7 @@ describe('Epis', () => {
         status: 'INATIVO',
       },
     ]);
-    http.expectOne('http://crisantemos.onreder.com/api/epis/entregas').flush([]);
+    http.expectOne('https://crisantemos.onrender.com/api/epis/entregas').flush([]);
     await fixture.whenStable();
   });
 
@@ -104,7 +104,7 @@ describe('Epis', () => {
     ];
     component.registrarEntrega();
 
-    const post = http.expectOne('http://crisantemos.onreder.com/api/epis/entregas');
+    const post = http.expectOne('https://crisantemos.onrender.com/api/epis/entregas');
     expect(post.request.method).toBe('POST');
     expect(post.request.body).toEqual({
       funcionarioId: 1,
@@ -135,7 +135,7 @@ describe('Epis', () => {
       ],
     });
 
-    http.expectOne('http://crisantemos.onreder.com/api/epis').flush([
+    http.expectOne('https://crisantemos.onrender.com/api/epis').flush([
       {
         id: 11,
         nome: 'Capacete',
@@ -180,7 +180,7 @@ describe('Epis', () => {
     component.registrarEntrega();
 
     http
-      .expectOne('http://crisantemos.onreder.com/api/epis/entregas')
+      .expectOne('https://crisantemos.onrender.com/api/epis/entregas')
       .flush(
         { message: 'Estoque insuficiente para Capacete. Disponível: 10.' },
         { status: 409, statusText: 'Conflict' },
