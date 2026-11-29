@@ -1,4 +1,5 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { EpisApiService, EntregaEpiApi, EpiCatalogoApi } from '../../services/epis-api.service';
@@ -60,7 +61,7 @@ export class MeusEpis implements OnInit {
       },
       error: (erro: unknown) => {
         console.error('Não foi possível carregar o catálogo de EPIs.', erro);
-        this.erro = 'Não foi possível carregar os EPIs cadastrados no sistema.';
+        this.erro = this.mensagemErroApi(erro, 'Não foi possível carregar os EPIs cadastrados no sistema.');
         this.carregandoCatalogo = false;
         this.changeDetector.markForCheck();
       },
@@ -77,7 +78,7 @@ export class MeusEpis implements OnInit {
       },
       error: (erro: unknown) => {
         console.error('Não foi possível carregar as entregas do colaborador.', erro);
-        this.erro = 'Não foi possível carregar seus EPIs recebidos.';
+        this.erro = this.mensagemErroApi(erro, 'Não foi possível carregar seus EPIs recebidos.');
         this.carregandoEntregas = false;
         this.changeDetector.markForCheck();
       },
@@ -252,6 +253,14 @@ export class MeusEpis implements OnInit {
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
     return Math.ceil((data.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24));
+  }
+
+  private mensagemErroApi(erro: unknown, padrao: string): string {
+    if (!(erro instanceof HttpErrorResponse)) return padrao;
+    if (erro.status === 0) return 'Não foi possível conectar à API de EPIs. Verifique a conexão.';
+    if (erro.status === 401) return 'Sua sessão expirou. Entre novamente para carregar os EPIs.';
+    if (erro.status === 403) return 'Seu perfil não tem permissão para acessar estas informações.';
+    return `${padrao} (HTTP ${erro.status}).`;
   }
 
   solicitar(): void {

@@ -1,4 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectorRef,
   Component,
@@ -201,7 +202,7 @@ export class Epis implements OnInit {
       error: (error: unknown) => {
         console.error('Não foi possível carregar os EPIs cadastrados na API.', error);
         this.definirFeedbackCadastro(
-          'Não foi possível carregar os EPIs cadastrados no servidor.',
+          this.mensagemErroApi(error, 'Não foi possível carregar os EPIs cadastrados no servidor.'),
           'error',
         );
         this.changeDetector.markForCheck();
@@ -216,8 +217,10 @@ export class Epis implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Não foi possível carregar os funcionários ativos.', error);
-        this.feedbackEntrega =
-          'Não foi possível carregar os usuários ativos. Verifique sua sessão e tente novamente.';
+        this.feedbackEntrega = this.mensagemErroApi(
+          error,
+          'Não foi possível carregar os usuários ativos. Verifique sua sessão e tente novamente.',
+        );
         this.changeDetector.markForCheck();
       },
     });
@@ -253,7 +256,10 @@ export class Epis implements OnInit {
       },
       error: (error: unknown) => {
         console.error('Não foi possível carregar as entregas de EPI.', error);
-        this.feedbackEntrega = 'Não foi possível carregar as entregas do servidor.';
+        this.feedbackEntrega = this.mensagemErroApi(
+          error,
+          'Não foi possível carregar as entregas do servidor.',
+        );
         this.tipoFeedbackEntrega = 'error';
         this.changeDetector.markForCheck();
       },
@@ -1490,7 +1496,12 @@ export class Epis implements OnInit {
 
   private mensagemErroApi(error: unknown, padrao: string): string {
     const mensagem = (error as { error?: { message?: unknown } })?.error?.message;
-    return typeof mensagem === 'string' && mensagem.trim() ? mensagem : padrao;
+    if (typeof mensagem === 'string' && mensagem.trim()) return mensagem;
+    if (!(error instanceof HttpErrorResponse)) return padrao;
+    if (error.status === 0) return 'Não foi possível conectar à API de EPIs. Verifique a conexão.';
+    if (error.status === 401) return 'Sua sessão expirou. Entre novamente para carregar os EPIs.';
+    if (error.status === 403) return 'Seu perfil não tem permissão para acessar estas informações.';
+    return `${padrao} (HTTP ${error.status}).`;
   }
 
   private detalhesAlteracoes(antiga: EntregaEpi, atualizada: EntregaEpi): string {

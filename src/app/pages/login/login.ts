@@ -1,6 +1,6 @@
-﻿import { Component } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { Dialog } from '../../shared/dialog/dialog';
@@ -12,7 +12,7 @@ import { Dialog } from '../../shared/dialog/dialog';
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
-export class Login {
+export class Login implements OnInit {
   usuario = '';
   senha = '';
   autenticando = false;
@@ -25,7 +25,14 @@ export class Login {
   constructor(
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
   ) {}
+
+  ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.get('sessao') === 'expirada') {
+      this.erroLogin = 'Sua sessão expirou. Entre novamente para carregar os dados do sistema.';
+    }
+  }
 
   fazerLogin(): void {
     if (this.autenticando) {
