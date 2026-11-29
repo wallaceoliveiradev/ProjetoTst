@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import {
   NivelRiscoApi,
+  RiscoColaboradorApi,
   RiscoApi,
   RiscoApiService,
   RiscoRequestApi,
@@ -98,6 +99,9 @@ export class Riscos implements OnInit {
   formularioAberto = false;
   editandoId: number | null = null;
   riscoVisualizado: Risco | null = null;
+  colaboradoresDoRisco: RiscoColaboradorApi[] = [];
+  carregandoColaboradoresDoRisco = false;
+  erroColaboradoresDoRisco = '';
   formulario = this.novoFormulario();
 
   constructor(
@@ -134,6 +138,7 @@ export class Riscos implements OnInit {
     this.formulario = this.novoFormulario();
     this.editandoId = null;
     this.riscoVisualizado = null;
+    this.limparColaboradoresDoRisco();
     this.formularioAberto = true;
     this.limparMensagens();
   }
@@ -147,6 +152,7 @@ export class Riscos implements OnInit {
     };
     this.editandoId = risco.id;
     this.riscoVisualizado = null;
+    this.limparColaboradoresDoRisco();
     this.formularioAberto = true;
     this.limparMensagens();
   }
@@ -155,6 +161,7 @@ export class Riscos implements OnInit {
     this.formularioAberto = false;
     this.editandoId = null;
     this.formulario = this.novoFormulario();
+    this.limparMensagens();
   }
 
   salvarRisco(): void {
@@ -196,8 +203,37 @@ export class Riscos implements OnInit {
   }
 
   verRisco(risco: Risco): void {
+    this.limparMensagens();
     this.riscoVisualizado = risco;
     this.formularioAberto = false;
+    this.colaboradoresDoRisco = [];
+    this.carregandoColaboradoresDoRisco = true;
+    this.erroColaboradoresDoRisco = '';
+    this.riscoApi
+      .listarColaboradoresAssociados(risco.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (colaboradores) => {
+          if (this.riscoVisualizado?.id !== risco.id) return;
+          this.colaboradoresDoRisco = colaboradores;
+          this.carregandoColaboradoresDoRisco = false;
+          this.changeDetector.markForCheck();
+        },
+        error: (erro: HttpErrorResponse) => {
+          if (this.riscoVisualizado?.id !== risco.id) return;
+          this.carregandoColaboradoresDoRisco = false;
+          this.erroColaboradoresDoRisco =
+            erro.status === 0
+              ? 'Não foi possível conectar à API para consultar os colaboradores.'
+              : `Não foi possível carregar os colaboradores relacionados (HTTP ${erro.status}).`;
+          this.changeDetector.markForCheck();
+        },
+      });
+  }
+
+  fecharVisualizacao(): void {
+    this.riscoVisualizado = null;
+    this.limparColaboradoresDoRisco();
   }
 
   alternarSituacao(risco: Risco): void {
@@ -319,6 +355,12 @@ export class Riscos implements OnInit {
   private limparMensagens(): void {
     this.mensagemErro = '';
     this.mensagemSucesso = '';
+  }
+
+  private limparColaboradoresDoRisco(): void {
+    this.colaboradoresDoRisco = [];
+    this.carregandoColaboradoresDoRisco = false;
+    this.erroColaboradoresDoRisco = '';
   }
 
   private mensagemDaApi(erro: HttpErrorResponse, contexto: string): string {

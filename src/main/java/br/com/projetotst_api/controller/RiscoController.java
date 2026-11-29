@@ -2,9 +2,11 @@ package br.com.projetotst_api.controller;
 
 import br.com.projetotst_api.dto.RiscoRequest;
 import br.com.projetotst_api.dto.RiscoResponse;
+import br.com.projetotst_api.dto.RiscoColaboradorResponse;
 import br.com.projetotst_api.model.NivelRisco;
 import br.com.projetotst_api.model.SituacaoRisco;
 import br.com.projetotst_api.service.RiscoService;
+import br.com.projetotst_api.service.RiscoUsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,9 +26,11 @@ import java.util.List;
 public class RiscoController {
 
     private final RiscoService riscoService;
+    private final RiscoUsuarioService riscoUsuarioService;
 
-    public RiscoController(RiscoService riscoService) {
+    public RiscoController(RiscoService riscoService, RiscoUsuarioService riscoUsuarioService) {
         this.riscoService = riscoService;
+        this.riscoUsuarioService = riscoUsuarioService;
     }
 
     @GetMapping
@@ -40,6 +44,11 @@ public class RiscoController {
     @GetMapping("/{id}")
     public ResponseEntity<RiscoResponse> obter(@PathVariable Long id) {
         return ResponseEntity.ok(riscoService.obter(id));
+    }
+
+    @GetMapping("/{id}/colaboradores")
+    public ResponseEntity<List<RiscoColaboradorResponse>> listarColaboradores(@PathVariable Long id) {
+        return ResponseEntity.ok(riscoUsuarioService.listarColaboradoresPorRisco(id));
     }
 
     @PostMapping

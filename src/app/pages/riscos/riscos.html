@@ -13,64 +13,125 @@
     </div>
   </header>
 
-  <section *ngIf="mensagemErro" class="riscos-message error" role="alert">
+  <section *ngIf="mensagemErro && !formularioAberto" class="riscos-message error" role="alert">
     {{ mensagemErro }}
   </section>
   <section *ngIf="mensagemSucesso" class="riscos-message success" role="status">
     {{ mensagemSucesso }}
   </section>
 
-  <section *ngIf="formularioAberto" class="risco-form-card">
-    <h2>{{ editandoId === null ? 'Cadastrar risco' : 'Editar risco' }}</h2>
-    <form #formRisco="ngForm" (ngSubmit)="salvarRisco()">
-      <div class="risco-form-grid">
-        <div class="filter-group">
-          <label for="risco-setor">Setor</label>
-          <input id="risco-setor" name="setor" [(ngModel)]="formulario.setor"
-            maxlength="120" required />
-        </div>
-        <div class="filter-group">
-          <label for="risco-descricao">Risco</label>
-          <input id="risco-descricao" name="risco" [(ngModel)]="formulario.risco"
-            maxlength="180" required />
-        </div>
-        <div class="filter-group">
-          <label for="risco-nivel">Nível</label>
-          <select id="risco-nivel" name="nivel" [(ngModel)]="formulario.nivel" required>
-            <option value="Alto">Alto</option>
-            <option value="Médio">Médio</option>
-            <option value="Baixo">Baixo</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="risco-situacao">Situação</label>
-          <select id="risco-situacao" name="situacao" [(ngModel)]="formulario.situacao" required>
-            <option value="Ativo">Ativo</option>
-            <option value="Inativo">Inativo</option>
-          </select>
-        </div>
-      </div>
-      <div class="filter-actions">
-        <button type="submit" class="btn-filter" [disabled]="formRisco.invalid || salvando">
-          {{ salvando ? 'Salvando...' : 'Salvar risco' }}
+  <div
+    *ngIf="formularioAberto"
+    class="risco-modal-overlay"
+    (click)="cancelarEdicao()"
+    (keydown.escape)="cancelarEdicao()"
+    tabindex="-1"
+  >
+    <section
+      class="risco-form-card risco-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="risco-form-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="risco-modal-header">
+        <h2 id="risco-form-title">{{ editandoId === null ? 'Cadastrar risco' : 'Editar risco' }}</h2>
+        <button type="button" class="risco-modal-close" aria-label="Fechar" (click)="cancelarEdicao()">
+          &times;
         </button>
-        <button type="button" class="btn-clear" (click)="cancelarEdicao()">Cancelar</button>
+      </header>
+      <div *ngIf="mensagemErro" class="riscos-message error" role="alert">
+        {{ mensagemErro }}
       </div>
-    </form>
-  </section>
+      <form #formRisco="ngForm" (ngSubmit)="salvarRisco()">
+        <div class="risco-form-grid">
+          <div class="filter-group">
+            <label for="risco-setor">Setor</label>
+            <input id="risco-setor" name="setor" [(ngModel)]="formulario.setor"
+              maxlength="120" required />
+          </div>
+          <div class="filter-group">
+            <label for="risco-descricao">Risco</label>
+            <input id="risco-descricao" name="risco" [(ngModel)]="formulario.risco"
+              maxlength="180" required />
+          </div>
+          <div class="filter-group">
+            <label for="risco-nivel">Nível</label>
+            <select id="risco-nivel" name="nivel" [(ngModel)]="formulario.nivel" required>
+              <option value="Alto">Alto</option>
+              <option value="Médio">Médio</option>
+              <option value="Baixo">Baixo</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="risco-situacao">Situação</label>
+            <select id="risco-situacao" name="situacao" [(ngModel)]="formulario.situacao" required>
+              <option value="Ativo">Ativo</option>
+              <option value="Inativo">Inativo</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn-filter" [disabled]="formRisco.invalid || salvando">
+            {{ salvando ? 'Salvando...' : 'Salvar risco' }}
+          </button>
+          <button type="button" class="btn-clear" (click)="cancelarEdicao()">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </div>
 
-  <section *ngIf="riscoVisualizado as risco" class="risco-form-card risco-details">
-    <div>
-      <h2>{{ risco.risco }}</h2>
-      <p><strong>Setor:</strong> {{ risco.setor }}</p>
-      <p><strong>Nível:</strong> {{ risco.nivel }}</p>
-      <p><strong>Situação:</strong> {{ risco.situacao }}</p>
-    </div>
-    <div class="filter-actions">
-      <button type="button" class="btn-filter" (click)="editarRisco(risco)">Editar</button>
-      <button type="button" class="btn-clear" (click)="riscoVisualizado = null">Fechar</button>
-    </div>
-  </section>
+  <div
+    *ngIf="riscoVisualizado as risco"
+    class="risco-modal-overlay"
+    (click)="fecharVisualizacao()"
+    (keydown.escape)="fecharVisualizacao()"
+    tabindex="-1"
+  >
+    <section
+      class="risco-form-card risco-modal risco-details"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="risco-details-title"
+      (click)="$event.stopPropagation()"
+    >
+      <header class="risco-modal-header">
+        <h2 id="risco-details-title">Detalhes do risco</h2>
+        <button type="button" class="risco-modal-close" aria-label="Fechar" (click)="fecharVisualizacao()">
+          &times;
+        </button>
+      </header>
+      <div class="risco-detail-content">
+        <h3>{{ risco.risco }}</h3>
+        <div class="risco-detail-grid">
+          <p><strong>Setor:</strong> {{ risco.setor }}</p>
+          <p><strong>Nível:</strong> {{ risco.nivel }}</p>
+          <p><strong>Situação:</strong> {{ risco.situacao }}</p>
+        </div>
+        <section class="risco-colaboradores" aria-labelledby="risco-colaboradores-title">
+          <h3 id="risco-colaboradores-title">Colaboradores relacionados</h3>
+          <p *ngIf="carregandoColaboradoresDoRisco" role="status">Carregando colaboradores...</p>
+          <p *ngIf="erroColaboradoresDoRisco" class="riscos-message error" role="alert">
+            {{ erroColaboradoresDoRisco }}
+          </p>
+          <p *ngIf="!carregandoColaboradoresDoRisco && !erroColaboradoresDoRisco && colaboradoresDoRisco.length === 0" class="riscos-message">
+            Nenhum colaborador está relacionado a este risco.
+          </p>
+          <ul *ngIf="!carregandoColaboradoresDoRisco && colaboradoresDoRisco.length > 0">
+            <li *ngFor="let colaborador of colaboradoresDoRisco">
+              <strong>{{ colaborador.nome }}</strong>
+              <span>{{ colaborador.cargo || 'Cargo não informado' }}</span>
+              <small>{{ colaborador.email }}</small>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <div class="filter-actions risco-modal-actions">
+        <button type="button" class="btn-filter" (click)="editarRisco(risco)">Editar</button>
+        <button type="button" class="btn-clear" (click)="fecharVisualizacao()">Fechar</button>
+      </div>
+    </section>
+  </div>
 
   <section class="riscos-summary">
     <article>

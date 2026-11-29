@@ -2,6 +2,7 @@ package br.com.projetotst_api.service;
 
 import br.com.projetotst_api.dto.RiscoUsuarioRequest;
 import br.com.projetotst_api.dto.RiscoUsuarioResponse;
+import br.com.projetotst_api.dto.RiscoColaboradorResponse;
 import br.com.projetotst_api.entity.Risco;
 import br.com.projetotst_api.entity.RiscoUsuario;
 import br.com.projetotst_api.entity.Usuario;
@@ -44,6 +45,15 @@ public class RiscoUsuarioService {
     public List<RiscoUsuarioResponse> listarPorUsuarioId(Long usuarioId) {
         buscarUsuario(usuarioId);
         return adaptar(associacaoRepository.findByUsuario_IdOrderByIdAsc(usuarioId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<RiscoColaboradorResponse> listarColaboradoresPorRisco(Long riscoId) {
+        return associacaoRepository.findByRisco_IdOrderByIdAsc(riscoId).stream()
+                .map(associacao -> associacao.getUsuario())
+                .filter(usuario -> "COLABORADOR".equalsIgnoreCase(usuario.getPerfil()))
+                .map(RiscoColaboradorResponse::from)
+                .toList();
     }
 
     @Transactional(readOnly = true)

@@ -441,6 +441,26 @@ tbody tr:last-child td {
   color: var(--sst-success);
 }
 
+.treinamento-status-concluido {
+  background: var(--sst-success-soft);
+  color: var(--sst-success);
+}
+
+.treinamento-status-pendente {
+  background: var(--sst-yellow-soft);
+  color: var(--sst-warning);
+}
+
+.treinamento-status-carregando {
+  background: var(--sst-bg);
+  color: var(--sst-muted);
+}
+
+.treinamento-status-indisponivel {
+  background: var(--sst-danger-soft);
+  color: var(--sst-danger);
+}
+
 .relation-modal-backdrop {
   position: fixed;
   z-index: 1000;

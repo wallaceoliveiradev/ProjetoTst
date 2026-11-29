@@ -51,6 +51,8 @@ export class Treinamentos implements OnDestroy, OnInit {
   colaboradores = signal<UsuarioApi[]>([]);
   treinamentos = signal<Treinamento[]>([]);
   historico = signal<HistoricoTreinamento[]>([]);
+  historicoCarregando = true;
+  historicoErro = false;
   parametros = signal<ParametroTreinamento[]>([]);
   arquivoCertificado: File | null = null;
   cicloParaInvalidarId: number | null = null;
@@ -79,6 +81,34 @@ export class Treinamentos implements OnDestroy, OnInit {
         registro.status === 'VENCIDO' ||
         registro.status === 'INVALIDADO',
     );
+  }
+
+  statusDoTreinamento(treinamento: Treinamento): string {
+    if (this.authService.isAdmin()) {
+      return treinamento.status;
+    }
+    if (this.historicoCarregando) {
+      return 'Carregando';
+    }
+    if (this.historicoErro) {
+      return 'Indisponível';
+    }
+
+    const possuiConclusaoValida = this.historico().some(
+      (registro) =>
+        registro.treinamentoId === treinamento.id &&
+        (registro.status === 'VALIDO' || registro.status === 'ALERTA'),
+    );
+    return possuiConclusaoValida ? 'Concluído' : 'Pendente';
+  }
+
+  classeStatusTreinamento(treinamento: Treinamento): string {
+    const status = this.statusDoTreinamento(treinamento);
+    if (status === 'Concluído') return 'treinamento-status-concluido';
+    if (status === 'Pendente') return 'treinamento-status-pendente';
+    if (status === 'Indisponível') return 'treinamento-status-indisponivel';
+    if (status === 'Carregando') return 'treinamento-status-carregando';
+    return `treinamento-status-${status.toLowerCase()}`;
   }
 
   ngOnInit(): void {
@@ -583,9 +613,16 @@ export class Treinamentos implements OnDestroy, OnInit {
 
   private carregarHistorico(): void {
     this.treinamentoService.listarHistorico().subscribe({
-      next: (dados) => this.historico.set(dados),
-      error: (erro: HttpErrorResponse) =>
-        this.definirErro(erro, 'carregar certificados e validades'),
+      next: (dados) => {
+        this.historico.set(dados);
+        this.historicoCarregando = false;
+        this.historicoErro = false;
+      },
+      error: (erro: HttpErrorResponse) => {
+        this.historicoCarregando = false;
+        this.historicoErro = true;
+        this.definirErro(erro, 'carregar certificados e validades');
+      },
     });
   }
 

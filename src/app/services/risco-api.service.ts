@@ -33,6 +33,13 @@ export interface RiscoUsuarioApi {
   validado: boolean;
 }
 
+export interface RiscoColaboradorApi {
+  id: number;
+  nome: string;
+  email: string;
+  cargo: string | null;
+}
+
 export interface RiscoUsuarioRequestApi {
   riscoId: number;
   validade: string;
@@ -62,6 +69,10 @@ export class RiscoApiService {
 
   obter(id: number): Observable<RiscoApi> {
     return this.http.get<RiscoApi>(`${this.url}/${id}`);
+  }
+
+  listarColaboradoresAssociados(riscoId: number): Observable<RiscoColaboradorApi[]> {
+    return this.http.get<RiscoColaboradorApi[]>(`${this.url}/${riscoId}/colaboradores`);
   }
 
   criar(dados: RiscoRequestApi): Observable<RiscoApi> {
