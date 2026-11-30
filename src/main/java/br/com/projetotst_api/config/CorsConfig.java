@@ -27,5 +27,15 @@ public class CorsConfig implements WebMvcConfigurer {
                 )
                 .allowedMethods("GET", "OPTIONS")
                 .allowedHeaders("*");
+
+                registry.addMapping("/auth/**")
+        .allowedOriginPatterns(
+                "http://localhost:*",
+                "http://127.0.0.1:*",
+                "https://projetotst-web.onrender.com"
+        )
+        .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+        .allowedHeaders("*")
+        .exposedHeaders("Authorization");
     }
 }

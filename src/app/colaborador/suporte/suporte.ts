@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { defaultIfEmpty, finalize } from 'rxjs';
+import { TimeoutError, defaultIfEmpty, finalize, timeout } from 'rxjs';
 import {
   MensagemSuporte,
   SuporteApiService,
@@ -76,23 +77,44 @@ export class Suporte implements OnInit {
   }
 
   carregarMensagens(): void {
+    if (this.carregando) return;
+
     this.carregando = true;
     this.erro = '';
     this.suporteApi
       .listarParaAdmin()
       .pipe(
+        // O servidor hospedado pode demorar para iniciar, mas a tela não deve
+        // permanecer carregando indefinidamente se a API não responder.
+        timeout({ first: 120_000 }),
         defaultIfEmpty([] as MensagemSuporte[]),
         finalize(() => (this.carregando = false)),
       )
       .subscribe({
         next: (mensagens) => {
-          this.mensagens = mensagens ?? [];
+          this.mensagens = Array.isArray(mensagens) ? mensagens : [];
           this.sincronizarMensagemSelecionada();
         },
-        error: () => {
-          this.erro = 'Não foi possível carregar as mensagens de suporte.';
+        error: (erro: HttpErrorResponse | TimeoutError) => {
+          this.erro = this.descreverErroDeCarregamento(erro);
         },
       });
+  }
+
+  private descreverErroDeCarregamento(erro: HttpErrorResponse | TimeoutError): string {
+    if (erro instanceof TimeoutError) {
+      return 'O servidor de suporte não respondeu em 2 minutos. Tente carregar as mensagens novamente.';
+    }
+    if (erro.status === 0) {
+      return 'Não foi possível conectar à API de suporte. Verifique sua conexão e tente novamente.';
+    }
+    if (erro.status === 401) {
+      return 'Sua sessão expirou. Entre novamente para consultar as mensagens de suporte.';
+    }
+    if (erro.status === 403) {
+      return 'Sua conta não tem permissão para consultar as mensagens de suporte.';
+    }
+    return `Não foi possível carregar as mensagens de suporte (HTTP ${erro.status}). Tente novamente.`;
   }
 
   abrirMensagem(mensagem: MensagemSuporte): void {

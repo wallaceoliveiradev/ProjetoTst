@@ -22,7 +22,14 @@
 
         @if (carregando) {
           <p class="state-message" role="status">Carregando mensagens...</p>
-        } @else if (mensagens.length === 0 && !erro) {
+        } @else if (erro) {
+          <div class="load-error">
+            <p class="state-message" role="status">A caixa de entrada não pôde ser atualizada.</p>
+            <button type="button" class="secondary-button" (click)="carregarMensagens()">
+              Tentar novamente
+            </button>
+          </div>
+        } @else if (mensagens.length === 0) {
           <p class="state-message">Nenhuma mensagem</p>
         } @else {
           @for (item of mensagens; track item.id) {

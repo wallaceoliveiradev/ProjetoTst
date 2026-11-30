@@ -184,6 +184,16 @@ button:disabled {
   background: var(--sst-success-soft);
 }
 
+.load-error {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.load-error .state-message {
+  margin: 0;
+}
+
 .admin-layout {
   display: grid;
   grid-template-columns: minmax(250px, 0.8fr) minmax(320px, 1.2fr);
